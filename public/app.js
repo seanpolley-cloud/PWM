@@ -7,17 +7,17 @@
   const NS = 'http://www.w3.org/2000/svg';
   const el = (name, attrs, parent) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
 
-  /* smooth scroll + anchors */
+  /* smooth scroll + in-page anchors */
   let lenis = null;
   if (window.Lenis && !reduced) lenis = new window.Lenis({ lerp: 0.09 });
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-    const t = $(a.getAttribute('href'));
+    const t = a.getAttribute('href').length > 1 && $(a.getAttribute('href'));
     if (!t) return;
     e.preventDefault(); closeMenu();
-    if (lenis) lenis.scrollTo(t, { duration: 1.4 }); else t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    if (lenis) lenis.scrollTo(t, { duration: 1.4, offset: -80 }); else t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   }));
 
-  /* menu */
+  /* mobile menu */
   const nav = $('#nav'), burger = $('.nav__burger'), menu = $('#menu');
   function closeMenu() {
     if (!menu.classList.contains('open')) return;
@@ -29,15 +29,44 @@
     menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); document.body.classList.add('menu-open');
     burger.setAttribute('aria-expanded', 'true'); lenis && lenis.stop();
   });
-  addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu());
+
+  /* desktop dropdowns: hover on pointer devices, click and keyboard everywhere */
+  const items = $$('.nav__item');
+  let timer = 0;
+  const setOpen = (item, on) => { item.classList.toggle('open', on); $('.nav__top', item).setAttribute('aria-expanded', String(on)); };
+  const closeAll = (except) => items.forEach((i) => i !== except && setOpen(i, false));
+  const hover = matchMedia('(hover: hover)').matches;
+  let hoverAt = 0;
+  items.forEach((item) => {
+    const top = $('.nav__top', item);
+    top.addEventListener('click', () => {
+      if (performance.now() - hoverAt < 600 && item.classList.contains('open')) return; // the hover already opened it
+      const on = !item.classList.contains('open'); closeAll(item); setOpen(item, on);
+    });
+    if (hover) {
+      item.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(timer); if (!item.classList.contains('open')) hoverAt = performance.now(); closeAll(item); setOpen(item, true);
+      });
+      item.addEventListener('pointerleave', () => { timer = setTimeout(() => setOpen(item, false), 180); });
+    }
+    item.addEventListener('focusout', (e) => { if (!item.contains(e.relatedTarget)) setOpen(item, false); });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.nav__item')) closeAll(); });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = items.find((i) => i.classList.contains('open'));
+    if (open) { setOpen(open, false); $('.nav__top', open).focus(); }
+    closeMenu();
+  });
 
   /* reveals */
   const io = new IntersectionObserver((es) => es.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-  }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  }), { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
   $$('[data-reveal]').forEach((n) => io.observe(n));
 
-  /* horizon: many options open early, narrowing to one path at the date */
+  /* horizon (home): many options open early, narrowing to one path at the date */
   const horizon = $('#horizon'), fan = $('#fan'), marker = $('#marker'), when = $('#when'), what = $('#what');
   const X0 = 40, XD = 960, YD = 190;
   let clipRect = null;
@@ -79,7 +108,7 @@
   }
   if (fan) setHorizon(reduced ? 1 : 0);
 
-  /* orbit: five parts, every one connected to the others */
+  /* orbit (home): five parts, every one connected to the others */
   const orbit = $('#orbit');
   if (orbit) {
     const NAMES = ['Portfolio', 'Taxes', 'Insurance', 'Estate documents', 'Business interests'];
@@ -87,6 +116,7 @@
     orbit.querySelector('svg').setAttribute('viewBox', '-120 0 760 520');
     NAMES.forEach((_, i) => { const a = (-90 + i * 72) * Math.PI / 180; pts.push([260 + Math.cos(a) * 196, 260 + Math.sin(a) * 196]); });
     for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) lines.push([i, j, el('line', { x1: pts[i][0], y1: pts[i][1], x2: pts[j][0], y2: pts[j][1] }, chords)]);
+    let hovering = false, cur = -1, seen = false;
     NAMES.forEach((name, i) => {
       const [x, y] = pts[i], g = el('g', { tabindex: 0, role: 'button', 'aria-label': name }, nodes);
       el('circle', { cx: x, cy: y, r: 7 }, g);
@@ -94,11 +124,10 @@
       const tx = i === 0 ? x : x + (i < 3 ? 18 : -18), ty = i === 0 ? y - 20 : y + (i === 2 || i === 3 ? 30 : 7);
       el('text', { x: tx, y: ty, 'text-anchor': anchor }, g).textContent = name;
       groups.push(g);
-      const on = () => { hover = true; light(i); }, off = () => { hover = false; };
+      const on = () => { hovering = true; light(i); }, off = () => { hovering = false; };
       g.addEventListener('pointerenter', on); g.addEventListener('pointerleave', off);
       g.addEventListener('focus', on); g.addEventListener('blur', off);
     });
-    let hover = false, cur = -1, seen = false;
     function light(i) {
       cur = i; orbit.classList.add('has-on');
       groups.forEach((g, k) => g.classList.toggle('on', k === i));
@@ -106,32 +135,35 @@
     }
     new IntersectionObserver(([en]) => { seen = en.isIntersecting; }, { threshold: 0.3 }).observe(orbit);
     if (reduced) light(0);
-    else setInterval(() => { if (seen && !hover && !document.hidden) light((cur + 1) % 5); }, 2600);
+    else setInterval(() => { if (seen && !hovering && !document.hidden) light((cur + 1) % 5); }, 2600);
   }
 
-  /* contact form: this preview is not connected to an inbox */
-  const form = $('#form');
-  if (form) form.addEventListener('submit', (e) => {
+  /* contact forms: this preview is not connected to an inbox */
+  $$('form.form').forEach((form) => form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const ok = $$('input', form).every((i) => i.value.trim() && i.checkValidity());
-    $('#formNote').textContent = ok
-      ? 'Thank you. This preview is not connected to an inbox yet, so please call 407.337.1085.'
+    const ok = $$('[required]', form).every((i) => i.value.trim() && i.checkValidity());
+    $('.form__note', form).textContent = ok
+      ? 'Thank you. This preview is not connected to an inbox yet, so please call 407.337.1085 or book a time online.'
       : 'Please add your name, phone and a valid email.';
-  });
+  }));
 
   /* frame loop: nav state, parallax, horizon marker */
-  const hero = $('.hero'), heroImg = $('#heroImg'), officeImg = $('#officeImg'), office = $('#office');
+  const hero = $('.hero'), heroImg = $('#heroImg');
+  const para = $$('[data-parallax], .office__img');
+  const over = nav.classList.contains('nav--over');
   let lastY = scrollY;
   function frame(t) {
     lenis && lenis.raf(t);
     const y = scrollY, vh = innerHeight, dy = y - lastY;
-    nav.classList.toggle('solid', y > hero.offsetHeight - 90);
-    if (Math.abs(dy) > 2 && !menu.classList.contains('open')) nav.classList.toggle('hide', dy > 0 && y > vh * 1.2);
+    if (over) nav.classList.toggle('solid', y > (hero ? hero.offsetHeight - 90 : 10));
+    if (Math.abs(dy) > 2 && !menu.classList.contains('open') && !items.some((i) => i.classList.contains('open'))) nav.classList.toggle('hide', dy > 0 && y > vh * 0.9);
     lastY = y;
     if (!reduced) {
-      if (y < vh * 1.2) heroImg.style.translate = `0 ${(y * 0.16).toFixed(1)}px`;
-      const r = office.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) officeImg.style.translate = `0 ${(((r.top + r.height / 2) - vh / 2) * -0.08).toFixed(1)}px`;
+      if (heroImg && y < vh * 1.2) heroImg.style.translate = `0 ${(y * 0.16).toFixed(1)}px`;
+      for (const p of para) {
+        const r = p.parentElement.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) p.style.translate = `0 ${(((r.top + r.height / 2) - vh / 2) * -0.08).toFixed(1)}px`;
+      }
       if (horizon) {
         const h = horizon.getBoundingClientRect();
         if (h.bottom > -200 && h.top < vh + 200) setHorizon(clamp((vh * 0.82 - h.top) / (vh * 0.62)));

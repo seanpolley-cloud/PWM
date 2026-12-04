@@ -1,0 +1,10 @@
+{
+  "name": "polley-wealth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/build.mjs && npx wrangler dev",
+    "deploy": "node src/build.mjs && npx wrangler deploy"
+  }
+}
