@@ -1,1 +1,6 @@
-{ "name": "polley-wealth-homepage", "compatibility_date": "2026-11-01", "assets": { "directory": "./public", "not_found_handling": "single-page-application" } }
+{
+  "name": "polley-wealth-homepage",
+  "account_id": "e20cf9d76716cf0f1a689ac0f47b8e25", // Me@shaheermalik.com's Account
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "not_found_handling": "single-page-application" }
+}
