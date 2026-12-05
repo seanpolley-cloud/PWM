@@ -1,7 +1,7 @@
 import { SITE, NAV, FOOT } from './site.mjs';
 import { cta } from './ui.mjs';
 
-export const V = '7';
+export const V = '8';
 
 const logo = (cls = '') => `<span class="logo ${cls}"><img class="logo__d" src="/img/logo-dark.webp" alt="" width="803" height="225"><img class="logo__l" src="/img/logo-light.webp" alt="" width="803" height="225"></span>`;
 
@@ -69,7 +69,7 @@ export function render(page) {
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 ${page.preload ? `<link rel="preload" as="image" href="${page.preload}">` : ''}
 <link rel="stylesheet" href="/styles.css?v=${V}">
 <script>document.documentElement.classList.add('js')</script>

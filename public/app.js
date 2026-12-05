@@ -66,32 +66,51 @@
   }), { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
   $$('[data-reveal]').forEach((n) => io.observe(n));
 
-  /* horizon (home): many options open early, narrowing to one path at the date */
+  /* horizon (home): many options open early, narrowing to one path at the date.
+     Phones get their own, narrower drawing so the labels stay a readable size. */
+  const narrowMQ = matchMedia('(max-width:720px)');
   const horizon = $('#horizon'), fan = $('#fan'), marker = $('#marker'), when = $('#when'), what = $('#what');
-  const X0 = 40, XD = 960, YD = 190;
-  let clipRect = null;
-  if (fan) {
-    const defs = el('defs', {}, fan.ownerSVGElement);
-    const cp = el('clipPath', { id: 'travelled' }, defs);
-    clipRect = el('rect', { x: 0, y: 0, width: X0, height: 380 }, cp);
+  const LAYOUTS = {
+    wide: { w: 1200, h: 380, x0: 40, xd: 960, xe: 1160, yd: 190, base: 330, tickY: 364, lx: 64, c: [430, 690], tx: 16, first: ' years before' },
+    narrow: { w: 640, h: 400, x0: 10, xd: 470, xe: 630, yd: 190, base: 340, tickY: 380, lx: 24, c: [230, 360], tx: 12, first: ' yrs' },
+  };
+  let L = LAYOUTS.wide, clipRect = null, lastP = 0;
+  const set = (n, a) => { for (const k in a) n.setAttribute(k, a[k]); };
+  function drawHorizon() {
+    L = narrowMQ.matches ? LAYOUTS.narrow : LAYOUTS.wide;
+    const svg = fan.ownerSVGElement;
+    svg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+    if (!clipRect) clipRect = el('rect', { x: 0, y: 0 }, el('clipPath', { id: 'travelled' }, el('defs', {}, svg)));
+    set(clipRect, { width: L.x0, height: L.h });
+    fan.replaceChildren();
     const base = el('g', {}, fan), lit = el('g', { class: 'lit', 'clip-path': 'url(#travelled)' }, fan);
     const KEYS = [1, 7, 12], labels = $$('.horizon__labels text');
     for (let i = 0; i < 13; i++) {
       const y = 40 + i * (260 / 12);
-      const d = `M${X0},${y.toFixed(1)} C 430,${y.toFixed(1)} 690,${YD} ${XD},${YD}`;
+      const d = `M${L.x0},${y.toFixed(1)} C ${L.c[0]},${y.toFixed(1)} ${L.c[1]},${L.yd} ${L.xd},${L.yd}`;
       const key = KEYS.includes(i);
       [base, lit].forEach((g) => el('path', key ? { d, class: 'key' } : { d }, g));
-      if (key) labels[KEYS.indexOf(i)].setAttribute('y', (y - 10).toFixed(1));
+      if (key) set(labels[KEYS.indexOf(i)], { x: L.lx, y: (y - 10).toFixed(1) });
     }
-    [base, lit].forEach((g) => el('path', { d: `M${XD},${YD} L1160,${YD}`, class: 'key' }, g));
+    [base, lit].forEach((g) => el('path', { d: `M${L.xd},${L.yd} L${L.xe},${L.yd}`, class: 'key' }, g));
+    set($('.horizon__base'), { x1: L.x0, y1: L.base, x2: L.xe, y2: L.base });
     const ticks = $('#ticks');
+    ticks.replaceChildren();
     for (let i = 0; i <= 10; i++) {
-      const x = X0 + i * ((XD - X0) / 10);
-      el('line', { x1: x, y1: 330, x2: x, y2: i % 2 ? 336 : 341 }, ticks);
-      if (i % 2 === 0 && i < 10) el('text', { x, y: 364 }, ticks).textContent = (10 - i) + (i === 0 ? ' years before' : '');
+      const x = L.x0 + i * ((L.xd - L.x0) / 10);
+      el('line', { x1: x, y1: L.base, x2: x, y2: L.base + (i % 2 ? 6 : 11) }, ticks);
+      if (i % 2 === 0 && i < 10) {
+        const t = el('text', { x, y: L.tickY }, ticks);
+        t.textContent = (10 - i) + (i === 0 ? L.first : '');
+        if (i === 0) t.style.textAnchor = 'start';
+      }
     }
-    ticks.firstElementChild.nextElementSibling.setAttribute('text-anchor', 'start');
-    ticks.firstElementChild.nextElementSibling.setAttribute('x', X0);
+    set($('.horizon__date line'), { x1: L.xd, x2: L.xd, y2: L.base });
+    set($('.horizon__date circle'), { cx: L.xd, cy: L.yd });
+    set($('.horizon__date text'), { x: L.xd + L.tx });
+    set($('line', marker), { y2: L.base });
+    set($('circle', marker), { cy: L.base });
+    setHorizon(lastP);
   }
   const STAGES = [
     ['Ten years out', 'Every option is still open. There is time to shape the tax picture, the structure of a sale and the timing of income.'],
@@ -100,19 +119,24 @@
   ];
   let stage = 0;
   function setHorizon(p) {
-    const x = X0 + p * (XD - X0);
+    lastP = p;
+    const x = L.x0 + p * (L.xd - L.x0);
     marker.setAttribute('transform', `translate(${x.toFixed(1)},0)`);
     clipRect.setAttribute('width', x.toFixed(1));
-    const s = x >= XD - 4 ? 2 : p > 0.4 ? 1 : 0;
+    const s = x >= L.xd - 4 ? 2 : p > 0.4 ? 1 : 0;
     if (s !== stage) { stage = s; when.textContent = STAGES[s][0]; what.textContent = STAGES[s][1]; }
   }
-  if (fan) setHorizon(reduced ? 1 : 0);
+  if (fan) {
+    lastP = reduced ? 1 : 0;
+    drawHorizon();
+    narrowMQ.addEventListener('change', drawHorizon);
+  }
 
   /* orbit (home): five parts, every one connected to the others */
   const orbit = $('#orbit');
   if (orbit) {
     const NAMES = ['Portfolio', 'Taxes', 'Insurance', 'Estate documents', 'Business interests'];
-    const chords = $('#chords'), nodes = $('#nodes'), pts = [], lines = [], groups = [];
+    const chords = $('#chords'), nodes = $('#nodes'), pts = [], lines = [], groups = [], texts = [];
     orbit.querySelector('svg').setAttribute('viewBox', '-120 0 760 520');
     NAMES.forEach((_, i) => { const a = (-90 + i * 72) * Math.PI / 180; pts.push([260 + Math.cos(a) * 196, 260 + Math.sin(a) * 196]); });
     for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) lines.push([i, j, el('line', { x1: pts[i][0], y1: pts[i][1], x2: pts[j][0], y2: pts[j][1] }, chords)]);
@@ -122,12 +146,24 @@
       el('circle', { cx: x, cy: y, r: 7 }, g);
       const anchor = i === 0 ? 'middle' : i < 3 ? 'start' : 'end';
       const tx = i === 0 ? x : x + (i < 3 ? 18 : -18), ty = i === 0 ? y - 20 : y + (i === 2 || i === 3 ? 30 : 7);
-      el('text', { x: tx, y: ty, 'text-anchor': anchor }, g).textContent = name;
+      texts.push(el('text', { x: tx, y: ty, 'text-anchor': anchor }, g));
       groups.push(g);
       const on = () => { hovering = true; light(i); }, off = () => { hovering = false; };
       g.addEventListener('pointerenter', on); g.addEventListener('pointerleave', off);
       g.addEventListener('focus', on); g.addEventListener('blur', off);
     });
+    /* on phones the two long names break onto two lines so they fit at a larger size */
+    function labelOrbit() {
+      texts.forEach((t, i) => {
+        const words = NAMES[i].split(' ');
+        t.replaceChildren();
+        if (narrowMQ.matches && words.length > 1) {
+          words.forEach((w, k) => { const s = el('tspan', { x: t.getAttribute('x') }, t); if (k) s.setAttribute('dy', '1.1em'); s.textContent = w; });
+        } else t.textContent = NAMES[i];
+      });
+    }
+    labelOrbit();
+    narrowMQ.addEventListener('change', labelOrbit);
     function light(i) {
       cur = i; orbit.classList.add('has-on');
       groups.forEach((g, k) => g.classList.toggle('on', k === i));
