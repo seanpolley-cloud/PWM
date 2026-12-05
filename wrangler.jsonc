@@ -2,5 +2,8 @@
   "name": "polley-wealth-homepage",
   "account_id": "b79bc19547a3d55292307f63a9138011", // Sean.polley@polleywealth.com's Account
   "compatibility_date": "2026-11-01",
+  // polleywealth.com is served by this Worker through a route, so the zone's DNS records stay as they are.
+  // www.polleywealth.com is not routed here: it still redirects to polleywealth.com from the old host.
+  "routes": [{ "pattern": "polleywealth.com/*", "zone_name": "polleywealth.com" }],
   "assets": { "directory": "./public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
 }

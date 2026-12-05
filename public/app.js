@@ -174,14 +174,31 @@
     else setInterval(() => { if (seen && !hovering && !document.hidden) light((cur + 1) % 5); }, 2600);
   }
 
-  /* contact forms: this preview is not connected to an inbox */
+  /* forms: there is no form inbox, so a valid form opens the visitor's email app with the message addressed to the office */
   $$('form.form').forEach((form) => form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const ok = $$('[required]', form).every((i) => i.value.trim() && i.checkValidity());
-    $('.form__note', form).textContent = ok
-      ? 'Thank you. This preview is not connected to an inbox yet, so please call 407.337.1085 or book a time online.'
-      : 'Please add your name, phone and a valid email.';
+    const note = $('.form__note', form);
+    const missing = $$('[required]', form).filter((i) => !i.value.trim() || !i.checkValidity());
+    if (missing.length) { note.textContent = 'Please complete the required fields, with a valid email address.'; missing[0].focus(); return; }
+    const lines = $$('input, select, textarea', form).filter((i) => i.value.trim())
+      .map((i) => `${$('span', i.closest('label')).textContent.replace(/ \(optional\)$/, '')}: ${i.value.trim()}`);
+    const subject = form.dataset.subject || 'Website enquiry';
+    location.href = `mailto:info@polleywealth.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n') + '\n')}`;
+    note.textContent = 'Your email app should open with this message to info@polleywealth.com. Press send to deliver it. If nothing opens, call 407.337.1085.';
   }));
+
+  /* blog: filter the article list by topic */
+  const chips = $$('.chips button');
+  if (chips.length) {
+    const rows = $$('.posts > li'), count = $('#postCount');
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const topic = c.dataset.topic;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      let shown = 0;
+      rows.forEach((r) => { const on = !topic || r.dataset.topics.split('|').includes(topic); r.hidden = !on; shown += on; });
+      if (count) count.textContent = `${shown} article${shown === 1 ? '' : 's'}`;
+    }));
+  }
 
   /* frame loop: nav state, parallax, horizon marker */
   const hero = $('.hero'), heroImg = $('#heroImg');

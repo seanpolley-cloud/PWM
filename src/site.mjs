@@ -1,6 +1,8 @@
 // Shared facts and navigation for every page.
 export const SITE = {
   name: 'Polley Wealth Management',
+  origin: 'https://polleywealth.com',
+  email: 'info@polleywealth.com',
   phone: '407.337.1085',
   tel: '+14073371085',
   address: ['250 N. Orange Ave., Suite 1116', 'Orlando, Florida 32801'],
@@ -28,6 +30,7 @@ export const NAV = [
     ['Physicians', '/physicians', 'For a career that starts late and earns fast'],
     ['Attorneys', '/attorneys', 'One strategy for practice and family'],
     ['Professional Athletes', '/professional-athletes', 'Wealth that outlasts the career'],
+    ['Executives', '/executives', 'Equity, compensation and a plan to match'],
   ] },
   { label: 'Services', key: 'services', wide: true, items: [
     ['Private Client', '/private-client', 'Life-focused wealth planning'],
@@ -49,8 +52,8 @@ export const NAV = [
 ];
 
 export const FOOT = [
-  ['Firm', [['Our Firm', '/our-firm'], ['Planning Process', '/planning-process'], ['Sean Polley', '/sean-polley'], ['Greg Kite', '/greg-kite'], ['Careers', '/careers'], ['Contact', '/contact']]],
-  ['Clients', [['Business Owners', '/business-owners'], ['Physicians', '/physicians'], ['Attorneys', '/attorneys'], ['Professional Athletes', '/professional-athletes']]],
-  ['Services', [['Private Client', '/private-client'], ['Portfolio Management', '/portfolio-management'], ['Private Banking', '/private-banking'], ['Polley Family Office', '/polley-family-office'], ['Financial Plans', '/financial-plans'], ['Workplace Accounts', '/workplace-accounts'], ['Faith-Based Investing', '/faith-based-investing'], ['Crypto Portfolios', '/crypto-portfolios'], ['Robo Portfolios', '/robo-portfolios']]],
+  ['Firm', [['Our Firm', '/our-firm'], ['Planning Process', '/planning-process'], ['Sean Polley', '/sean-polley'], ['Greg Kite', '/greg-kite'], ['Orlando Private Wealth', '/orlando-private-wealth'], ['Ambassadors', '/ambassadors'], ['Careers', '/careers'], ['Contact', '/contact']]],
+  ['Clients', [['Business Owners', '/business-owners'], ['Physicians', '/physicians'], ['Attorneys', '/attorneys'], ['Professional Athletes', '/professional-athletes'], ['Executives', '/executives']]],
+  ['Services', [['Private Client', '/private-client'], ['Portfolio Management', '/portfolio-management'], ['Private Banking', '/private-banking'], ['Polley Family Office', '/polley-family-office'], ['Financial Plans', '/financial-plans'], ['Wealth Plan Gold', '/wealth-plan-gold'], ['Workplace Accounts', '/workplace-accounts'], ['Faith-Based Investing', '/faith-based-investing'], ['Crypto Portfolios', '/crypto-portfolios'], ['Robo Portfolios', '/robo-portfolios']]],
   ['Resources', [['Inside Wealth Blog', '/blog'], ['Seminars On Call', '/seminars-on-call'], ['FAQs', '/faqs'], ['Client Portals', '/client-portals'], ['Disclosure', '/disclosure']]],
 ];

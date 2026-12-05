@@ -19,7 +19,7 @@ export default {
     section({
       n: 1, eyebrow: 'The complete plan',
       title: 'The Total <em>Financial Plan.</em>',
-      body: note('Total Financial Plan · from $3,497', 'A comprehensive plan that brings every individual plan together, including business valuation, investment analysis, a retirement income plan and tax planning analysis, for every aspect of your financial life.', btn('Request the Total Financial Plan', '/contact')),
+      body: `<div class="grid grid--2">${note('Total Financial Plan · from $3,497', 'A comprehensive plan that brings every individual plan together, including business valuation, investment analysis, a retirement income plan and tax planning analysis, for every aspect of your financial life.', btn('Request the Total Financial Plan', '/contact'))}${note('Wealth Plan Gold · from $10,000', 'Our most comprehensive one-time engagement: short- and long-term goals, the tasks to reach them and the investment strategies to support them.', link('Explore Wealth Plan Gold', '/wealth-plan-gold'))}</div>`,
     }),
 
     section({

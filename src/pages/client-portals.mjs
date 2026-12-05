@@ -26,7 +26,7 @@ export default {
       title: 'Where your assets <em>are held.</em>',
       intro: 'Your assets are held with independent custodians, separate from the advice we give.',
       body: tiles([
-        ['Charles Schwab', 'Schwab client accounts.', 'https://client.schwab.com', 'Sign in'],
+        ['Charles Schwab', 'Schwab client accounts.', '/important-notice', 'Sign in'],
         ['Fidelity', 'Fidelity accounts through Wealthscape.', 'https://www.wealthscape.com/', 'Sign in'],
         ['Altruist', 'Altruist client accounts.', 'https://app.altruist.com/login', 'Sign in'],
         ['Betterment', 'Robo Portfolios accounts.', 'https://clients.betterment.com/polley-wealth-management-llc/app/login', 'Sign in'],

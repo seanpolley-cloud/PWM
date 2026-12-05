@@ -12,13 +12,13 @@ export const link = (label, href, cls = 'textlink') => `<a class="${cls}${ext(hr
 export const btn = (label, href, tone = 'dark') => `<a class="btn btn--${tone}"${attrs(href)}>${label}</a>`;
 
 /* Page opening. tone: 'paper' (default) or 'dark'. image: optional /img path shown as a wide band below. */
-export function hero({ eyebrow, title, lede, image, alt = '', tone = 'paper', actions = '', crumb }) {
-  return `<section class="phero phero--${tone}">
+export function hero({ eyebrow, title, lede, image, alt = '', tone = 'paper', actions = '', crumb, cls = '', meta = '' }) {
+  return `<section class="phero phero--${tone}${cls ? ' ' + cls : ''}">
   <div class="wrap">
     ${crumb ? `<p class="crumb rise"><a href="${crumb[1]}">${crumb[0]}</a><i></i><span>${eyebrow || ''}</span></p>` : eyebrow ? `<p class="eyebrow rise">${eyebrow}</p>` : ''}
     <div class="phero__grid">
       <h1 class="rise" style="--d:.1s">${title}</h1>
-      ${lede || actions ? `<div class="phero__side rise" style="--d:.25s">${lede ? `<p class="phero__lede">${lede}</p>` : ''}${actions ? `<div class="phero__actions">${actions}</div>` : ''}</div>` : ''}
+      ${lede || actions || meta ? `<div class="phero__side rise" style="--d:.25s">${lede ? `<p class="phero__lede">${lede}</p>` : ''}${meta}${actions ? `<div class="phero__actions">${actions}</div>` : ''}</div>` : ''}
     </div>
   </div>
   ${image ? `<div class="phero__band rise" style="--d:.35s"><div class="phero__img" role="img" aria-label="${alt}" style="background-image:url(${image})" data-parallax></div></div>` : ''}
@@ -97,15 +97,29 @@ export const facts = (items) => `<dl class="facts" data-reveal>${items.map(([k, 
 /* Callout card on a tinted panel. */
 export const note = (title, text, action = '') => `<aside class="note" data-reveal>${title ? `<h3>${title}</h3>` : ''}${paras(text)}${action ? `<div class="note__a">${action}</div>` : ''}</aside>`;
 
-/* Enquiry form. Not yet connected to an inbox: app.js shows a note on submit. */
-export function form({ full = false, label = 'Schedule a conversation' } = {}) {
-  return `<form class="form" data-reveal novalidate>
+/* Enquiry form. On submit, app.js opens the visitor's email app with the message addressed to the office. */
+export function form({ full = false, label = 'Schedule a conversation', subject = 'Website enquiry' } = {}) {
+  return `<form class="form" data-reveal data-subject="${subject}" novalidate>
   ${full ? `<div class="form__row">` : ''}<label><span>Name</span><input type="text" name="name" autocomplete="name" required></label>
   <label><span>Phone</span><input type="tel" name="phone" autocomplete="tel" required></label>${full ? '</div>' : ''}
   <label><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
   ${full ? `<label><span>What would you like to discuss?</span><select name="topic"><option>Private wealth management</option><option>Retirement and income planning</option><option>Business succession or sale</option><option>Tax and estate planning</option><option>Polley Family Office</option><option>Something else</option></select></label>
   <label><span>Anything we should know (optional)</span><textarea name="message" rows="3"></textarea></label>` : ''}
   <button class="btn btn--${full ? 'dark' : 'paper'}" type="submit">${label}</button>
+  <p class="form__note" role="status" aria-live="polite"></p>
+</form>`;
+}
+
+/* A form with its own fields. Like the enquiry form, it opens the visitor's email app with the message addressed to the office.
+   fields: [label, name, type, required] ; rows of two are made by passing a nested array. */
+export function fieldsForm({ fields, label = 'Send', subject = 'Website enquiry', note = '' }) {
+  const field = ([l, name, type = 'text', req = false]) => type === 'textarea'
+    ? `<label><span>${l}${req ? '' : ' (optional)'}</span><textarea name="${name}" rows="3"${req ? ' required' : ''}></textarea></label>`
+    : `<label><span>${l}${req ? '' : ' (optional)'}</span><input type="${type}" name="${name}"${type === 'email' ? ' autocomplete="off"' : ''}${req ? ' required' : ''}></label>`;
+  return `<form class="form" data-reveal data-subject="${subject}" novalidate>
+  ${fields.map((f) => (Array.isArray(f[0]) ? `<div class="form__row">${f.map(field).join('')}</div>` : field(f))).join('\n  ')}
+  ${note ? `<p class="form__fine">${note}</p>` : ''}
+  <button class="btn btn--dark" type="submit">${label}</button>
   <p class="form__note" role="status" aria-live="polite"></p>
 </form>`;
 }

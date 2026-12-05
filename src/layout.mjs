@@ -1,7 +1,7 @@
 import { SITE, NAV, FOOT } from './site.mjs';
 import { cta } from './ui.mjs';
 
-export const V = '8';
+export const V = '9';
 
 const logo = (cls = '') => `<span class="logo ${cls}"><img class="logo__d" src="/img/logo-dark.webp" alt="" width="803" height="225"><img class="logo__l" src="/img/logo-light.webp" alt="" width="803" height="225"></span>`;
 
@@ -53,17 +53,29 @@ function footer() {
 </footer>`;
 }
 
+const attr = (s) => String(s).replace(/&(?!#?\w+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 export function render(page) {
   const title = page.slug === '' ? page.title : `${page.title} | Polley Wealth Management`;
+  const url = `${SITE.origin}/${page.slug}`;
+  const image = `${SITE.origin}${page.image || '/img/skyline.webp'}`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${title}</title>
-<meta name="description" content="${page.description}">
-<meta name="robots" content="noindex, nofollow">
+<title>${attr(title)}</title>
+<meta name="description" content="${attr(page.description)}">
+${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
+<meta property="og:type" content="${page.type || 'website'}">
+<meta property="og:site_name" content="Polley Wealth Management">
+<meta property="og:title" content="${attr(page.title)}">
+<meta property="og:description" content="${attr(page.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${image}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#171717">
+${page.head || ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -74,7 +86,7 @@ ${page.preload ? `<link rel="preload" as="image" href="${page.preload}">` : ''}
 <link rel="stylesheet" href="/styles.css?v=${V}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="page-${page.slug || 'home'}">
+<body class="page-${(page.slug || 'home').split('/')[0]}">
 ${header(page)}
 <main id="top">
 ${page.body}
