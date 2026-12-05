@@ -1,0 +1,8 @@
+{
+  "name": "polley-wealth-www-redirect",
+  "account_id": "b79bc19547a3d55292307f63a9138011", // Sean.polley@polleywealth.com's Account
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.polleywealth.com/*", "zone_name": "polleywealth.com" }]
+}

@@ -25,9 +25,10 @@ After changing `styles.css` or `app.js`, bump `V` in `src/layout.mjs` so browser
 
 ## Hosting
 
-The Worker runs in Sean Polley's Cloudflare account and serves `polleywealth.com` through a route (see `wrangler.jsonc`), so the zone's DNS records are unchanged. `www.polleywealth.com` is not routed: it still redirects to `polleywealth.com` from the old GoDaddy host.
+The Worker runs in Sean Polley's Cloudflare account and serves `polleywealth.com` through a route (see `wrangler.jsonc`), so the zone's DNS records are unchanged.
+
+`www.polleywealth.com` is served by a second, tiny Worker in `www-redirect/` that sends every request to the same path on `polleywealth.com` (301). Deploy it with `npm run deploy:www`; it rarely needs to change. Nothing on the site depends on the old GoDaddy host any more.
 
 ## Not yet done
 
 - The forms have no inbox. On submit they open the visitor's email app with the message addressed to info@polleywealth.com.
-- `www.polleywealth.com` depends on the old GoDaddy host for its redirect. Add a Cloudflare redirect rule for it before cancelling GoDaddy.
