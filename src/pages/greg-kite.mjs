@@ -3,7 +3,7 @@ import { SITE } from '../site.mjs';
 
 const CAL = 'https://calendly.com/greg-kite';
 
-export default {
+export default () => ({
   slug: 'greg-kite',
   section: 'firm',
   title: 'Greg Kite, Senior Wealth Advisor',
@@ -77,4 +77,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Begin a conversation <em>with Greg Kite.</em>', primary: ['Schedule with Greg', CAL], secondary: [SITE.phone, `tel:${SITE.tel}`] },
-};
+});

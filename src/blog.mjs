@@ -1,8 +1,8 @@
-// Inside Wealth blog: the posts (moved from the old GoDaddy site into src/data/posts.json) and the pieces the blog pages share.
-// Each post: { slug, oldSlug, title, date, categories, excerpt, image: {src,w,h} | null, minutes, html }
-import { readFileSync } from 'node:fs';
-
-export const POSTS = JSON.parse(readFileSync(new URL('./data/posts.json', import.meta.url), 'utf8'));
+// Inside Wealth blog: the pieces the blog pages share.
+// Posts live in the content database (seeded from src/data/posts.json, which is also the fallback if the database is unreachable).
+// Each post: { slug, title, date, categories, excerpt, image: {src,w,h} | null, minutes, html }
+// CONTENT.posts holds the published posts, newest first, for the request being rendered.
+export const CONTENT = { posts: [] };
 
 /* Topics offered as filters on the blog index, in this order. */
 export const TOPICS = ['Wealth Planning', 'Retirement Planning', 'Estate Planning', 'Tax Planning', 'Investing', 'Family Planning', 'Business Owners', 'Career Planning', 'Philanthropy'];
@@ -31,7 +31,7 @@ export const card = (p, i = 0) => `<a class="pcard" data-reveal style="--d:${i *
 
 /* Up to n other posts, those sharing the most topics first, newer first among equals. */
 export function related(post, n = 3) {
-  return POSTS.filter((p) => p.slug !== post.slug)
+  return CONTENT.posts.filter((p) => p.slug !== post.slug)
     .map((p) => [p.categories.filter((c) => post.categories.includes(c)).length, p])
     .sort((a, b) => b[0] - a[0] || b[1].date.localeCompare(a[1].date))
     .slice(0, n).map(([, p]) => p);

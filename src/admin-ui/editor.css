@@ -1,0 +1,19 @@
+/* Visual editor inside the admin preview. */
+.pwm-edit [data-ek]{cursor:text;outline:1px dashed transparent;outline-offset:3px;transition:outline-color .15s,background-color .15s;border-radius:2px}
+.pwm-edit [data-ek]:hover{outline-color:#b39a63;background-color:rgba(179,154,99,.08)}
+.pwm-edit [data-ek].pwm-editing{outline:2px solid #b39a63;background-color:rgba(255,255,255,.9);color:#171717!important;cursor:text}
+.pwm-edit .dark [data-ek].pwm-editing,.pwm-edit footer [data-ek].pwm-editing{background-color:rgba(23,23,23,.95);color:#f9f8f5!important}
+.pwm-edit [data-ek].pwm-saving{opacity:.5}
+.pwm-hint{position:absolute;background:#b39a63;color:#171717;font:600 10px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:9998}
+.pwm-bar{position:absolute;z-index:9999;display:flex;align-items:center;gap:2px;background:#171717;color:#f9f8f5;border-radius:8px;padding:4px;box-shadow:0 8px 30px rgba(0,0,0,.3);font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif}
+.pwm-bar button{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;color:#f9f8f5;font:inherit}
+.pwm-bar button:hover{background:rgba(255,255,255,.1)}
+.pwm-bar .pwm-save{background:#b39a63;color:#171717;font-weight:600}
+.pwm-bar .pwm-save:hover{background:#cdb88b}
+.pwm-bar .pwm-ghost{color:#bbb}
+.pwm-sep{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 4px}
+.pwm-note{font-size:11px;color:#cdb88b;padding:0 8px;letter-spacing:.04em}
+.pwm-flash{position:absolute;z-index:9999;background:#3f7a4f;color:#fff;font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;padding:7px 10px;border-radius:6px;pointer-events:none;animation:pwmup .2s ease}
+.pwm-flash--err{background:#b3412f}
+@keyframes pwmup{from{opacity:0;transform:translateY(4px)}}
+.pwm-edit .reveal,.pwm-edit [data-reveal]{opacity:1!important;transform:none!important}

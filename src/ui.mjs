@@ -97,7 +97,7 @@ export const facts = (items) => `<dl class="facts" data-reveal>${items.map(([k, 
 /* Callout card on a tinted panel. */
 export const note = (title, text, action = '') => `<aside class="note" data-reveal>${title ? `<h3>${title}</h3>` : ''}${paras(text)}${action ? `<div class="note__a">${action}</div>` : ''}</aside>`;
 
-/* Enquiry form. On submit, app.js opens the visitor's email app with the message addressed to the office. */
+/* Enquiry form. app.js sends it to /api/forms, which stores it in the admin panel's inbox. */
 export function form({ full = false, label = 'Schedule a conversation', subject = 'Website enquiry' } = {}) {
   return `<form class="form" data-reveal data-subject="${subject}" novalidate>
   ${full ? `<div class="form__row">` : ''}<label><span>Name</span><input type="text" name="name" autocomplete="name" required></label>
@@ -105,12 +105,13 @@ export function form({ full = false, label = 'Schedule a conversation', subject 
   <label><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
   ${full ? `<label><span>What would you like to discuss?</span><select name="topic"><option>Private wealth management</option><option>Retirement and income planning</option><option>Business succession or sale</option><option>Tax and estate planning</option><option>Polley Family Office</option><option>Something else</option></select></label>
   <label><span>Anything we should know (optional)</span><textarea name="message" rows="3"></textarea></label>` : ''}
+  <label class="form__hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
   <button class="btn btn--${full ? 'dark' : 'paper'}" type="submit">${label}</button>
   <p class="form__note" role="status" aria-live="polite"></p>
 </form>`;
 }
 
-/* A form with its own fields. Like the enquiry form, it opens the visitor's email app with the message addressed to the office.
+/* A form with its own fields. Like the enquiry form, messages go to the admin panel's inbox.
    fields: [label, name, type, required] ; rows of two are made by passing a nested array. */
 export function fieldsForm({ fields, label = 'Send', subject = 'Website enquiry', note = '' }) {
   const field = ([l, name, type = 'text', req = false]) => type === 'textarea'
@@ -119,6 +120,7 @@ export function fieldsForm({ fields, label = 'Send', subject = 'Website enquiry'
   return `<form class="form" data-reveal data-subject="${subject}" novalidate>
   ${fields.map((f) => (Array.isArray(f[0]) ? `<div class="form__row">${f.map(field).join('')}</div>` : field(f))).join('\n  ')}
   ${note ? `<p class="form__fine">${note}</p>` : ''}
+  <label class="form__hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
   <button class="btn btn--dark" type="submit">${label}</button>
   <p class="form__note" role="status" aria-live="polite"></p>
 </form>`;
@@ -128,7 +130,7 @@ export function fieldsForm({ fields, label = 'Send', subject = 'Website enquiry'
 export const details = () => `<dl class="details" data-reveal>
   <div><dt>Office</dt><dd>${SITE.address.join('<br>')}</dd></div>
   <div><dt>Phone</dt><dd><a href="tel:${SITE.tel}">${SITE.phone}</a></dd></div>
-  <div><dt>Hours</dt><dd>Monday to Thursday, 9 to 5<br>Friday, 9 to 4</dd></div>
+  <div><dt>Hours</dt><dd>${SITE.hours.filter(([, v]) => !/closed/i.test(v)).map(([d, v]) => `${d}, ${v}`).join('<br>')}</dd></div>
 </dl>`;
 
 /* Closing invitation used at the foot of most pages. */

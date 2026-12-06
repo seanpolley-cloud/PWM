@@ -1,6 +1,7 @@
 // Homepage. Sections I to VII are bespoke; the closing invitation uses the shared contact block.
 import { form, details } from "../ui.mjs";
-export default {
+import { SITE } from "../site.mjs";
+export default () => ({
   slug: "",
   title: "Polley Wealth Management | Independent Private Wealth Management in Orlando",
   description: "Independent, fiduciary private wealth management for successful professionals, business owners and families in Orlando.",
@@ -18,7 +19,7 @@ export default {
       <p>One team accountable for how the plan and the portfolio work together.</p>
       <div class="hero__actions">
         <a class="btn btn--paper" href="#contact">Start here</a>
-        <a class="textlink textlink--light" href="tel:+14073371085">407.337.1085</a>
+        <a class="textlink textlink--light" href="tel:${SITE.tel}">${SITE.phone}</a>
       </div>
     </div>
   </div>
@@ -155,7 +156,7 @@ export default {
     <div class="office__card" data-reveal>
       <p class="eyebrow"><b>V.</b> Polley Family Office</p>
       <h2>The difference is <em>integration.</em></h2>
-      <p>A family office builds tax strategy alongside the CPA and tests it against the estate plan and the investment portfolio before anyone acts. Every decision answers to what the family values most.</p>
+      <p>A family office builds tax strategy alongside the CPA and tests it against the estate plan and the investment portfolio before anyone acts. Polley Family Office is a separate company; our Polley Private Client members get virtual family office access to it.</p>
       <a class="btn btn--dark" href="/polley-family-office">Explore the family office</a>
     </div>
   </div>
@@ -178,7 +179,6 @@ export default {
       <li><a href="/faith-based-investing"><span>07</span><b>Faith-Based Investing</b><i>→</i></a></li>
       <li><a href="/crypto-portfolios"><span>08</span><b>Crypto Portfolios</b><i>→</i></a></li>
       <li><a href="/robo-portfolios"><span>09</span><b>Robo Portfolios</b><i>→</i></a></li>
-      <li><a href="/seminars-on-call"><span>10</span><b>Seminars On Call</b><i>→</i></a></li>
     </ol>
   </div>
 </section>
@@ -214,7 +214,7 @@ export default {
 </section>
 
 ${contact()}`,
-};
+});
 function contact() {
   return `<section class="sec dark contact" id="contact">
   <div class="wrap contact__grid">

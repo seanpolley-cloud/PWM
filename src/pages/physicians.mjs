@@ -3,7 +3,7 @@ import { SITE } from '../site.mjs';
 
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
-export default {
+export default () => ({
   slug: 'physicians',
   section: 'clients',
   title: 'Wealth Management for Physicians',
@@ -108,4 +108,4 @@ export default {
     }),
   ].join('\n'),
   cta: { secondary: ['Book a call online', SITE.book] },
-};
+});

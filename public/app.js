@@ -174,18 +174,40 @@
     else setInterval(() => { if (seen && !hovering && !document.hidden) light((cur + 1) % 5); }, 2600);
   }
 
-  /* forms: there is no form inbox, so a valid form opens the visitor's email app with the message addressed to the office */
-  $$('form.form').forEach((form) => form.addEventListener('submit', (e) => {
+  /* forms: messages go to the firm's inbox */
+  const loadedAt = performance.now();
+  const phone = (($('a[href^="tel:"]') || {}).textContent || '').trim();
+  $$('form.form').forEach((form) => form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const note = $('.form__note', form);
+    const note = $('.form__note', form), button = $('button[type=submit]', form);
     const missing = $$('[required]', form).filter((i) => !i.value.trim() || !i.checkValidity());
     if (missing.length) { note.textContent = 'Please complete the required fields, with a valid email address.'; missing[0].focus(); return; }
-    const lines = $$('input, select, textarea', form).filter((i) => i.value.trim())
-      .map((i) => `${$('span', i.closest('label')).textContent.replace(/ \(optional\)$/, '')}: ${i.value.trim()}`);
-    const subject = form.dataset.subject || 'Website enquiry';
-    location.href = `mailto:info@polleywealth.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n') + '\n')}`;
-    note.textContent = 'Your email app should open with this message to info@polleywealth.com. Press send to deliver it. If nothing opens, call 407.337.1085.';
+    const fields = {};
+    $$('label input, label select, label textarea', form).forEach((i) => {
+      if (i.name !== 'website' && i.value.trim()) fields[$('span', i.closest('label')).textContent.replace(/ \(optional\)$/, '')] = i.value.trim();
+    });
+    button.disabled = true; note.textContent = 'Sending…';
+    try {
+      const res = await fetch('/api/forms', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ form: form.dataset.subject || 'Website enquiry', page: location.pathname, fields, hp: (form.elements.website || {}).value || '', t: Math.round(performance.now() - loadedAt) }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'failed');
+      form.reset();
+      note.textContent = 'Thank you. Your message has reached our office, and we will be in touch shortly.';
+    } catch (err) {
+      note.textContent = (err.message && err.message !== 'failed' && !/fetch|network/i.test(err.message) ? err.message + ' ' : 'Your message could not be sent. ') + (phone ? `Please call ${phone}.` : 'Please call the office.');
+    } finally { button.disabled = false; }
   }));
+
+  /* announcement bar: dismissed until its text changes */
+  const banner = $('.banner');
+  if (banner) {
+    const key = 'pwm-banner:' + banner.dataset.key;
+    if (sessionStorage.getItem(key)) banner.remove();
+    else $('.banner__x', banner).addEventListener('click', () => { sessionStorage.setItem(key, '1'); banner.remove(); });
+  }
 
   /* blog: filter the article list by topic */
   const chips = $$('.chips button');

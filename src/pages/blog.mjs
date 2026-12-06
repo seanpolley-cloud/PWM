@@ -1,25 +1,26 @@
 import { hero, section, tiles, quote, note, link, btn } from '../ui.mjs';
-import { POSTS, TOPICS, url, when, esc, topic, row } from '../blog.mjs';
+import { CONTENT, TOPICS, url, when, esc, topic, row } from '../blog.mjs';
 
 const QUIZ = 'https://myfiveminute.azurewebsites.net/quiz/selected/seanpolley/?q=';
-const [latest] = POSTS;
-const count = (t) => POSTS.filter((p) => p.categories.includes(t)).length;
-
-export default {
+export default () => {
+  const POSTS = CONTENT.posts;
+  const [latest] = POSTS;
+  const count = (t) => POSTS.filter((p) => p.categories.includes(t)).length;
+  return {
   slug: 'blog',
   section: 'insights',
   title: 'Inside Wealth',
   description: 'Inside Wealth, the Polley Wealth Management blog: articles on retirement, tax, estate and investment planning, plus five-minute assessments and short seminars.',
-  updated: latest.date,
+  updated: latest && latest.date,
   body: [
     hero({
       eyebrow: 'Inside Wealth',
       title: 'Inside Wealth. <em>Perspective from the advisors.</em>',
       lede: `${POSTS.length} articles on retirement, taxes, estate planning and investing, written for the questions our clients bring to the table.`,
-      actions: btn('Read the latest', url(latest)) + link('Browse every article', '#articles'),
+      actions: (latest ? btn('Read the latest', url(latest)) : '') + link('Browse every article', '#articles'),
     }),
 
-    `<section class="sec stone latest">
+    !latest ? '' : `<section class="sec stone latest">
   <div class="wrap latest__grid${latest.image ? '' : ' latest__grid--text'}">
     ${latest.image ? `<a class="latest__img" href="${url(latest)}" data-reveal><img src="${latest.image.src}" alt="" width="${latest.image.w}" height="${latest.image.h}"></a>` : ''}
     <div class="latest__copy" data-reveal style="--d:.08s">
@@ -81,4 +82,5 @@ export default {
       ], { cols: 2 }),
     }),
   ].join('\n'),
+};
 };

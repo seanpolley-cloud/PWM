@@ -3,7 +3,7 @@ import { hero, section, grid, tiles, note, btn, link } from '../ui.mjs';
 const START = 'https://wwws.betterment.com/polley-wealth-management-llc/app/goal_selection/?advisor_token=ehZ_n9PmJ9k';
 const LOGIN = 'https://clients.betterment.com/polley-wealth-management-llc/app/login';
 
-export default {
+export default () => ({
   slug: 'robo-portfolios',
   section: 'services',
   title: 'Robo Portfolios',
@@ -43,4 +43,4 @@ export default {
       body: note('Looking to work with a personal advisor?', 'Our private client memberships pair you with an advisor for planning and portfolio management across your whole financial life.', link('Explore Polley Private Client', '/private-client')),
     }),
   ].join('\n'),
-};
+});

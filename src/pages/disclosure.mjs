@@ -1,9 +1,9 @@
 import { hero, section, prose, tiles } from '../ui.mjs';
+import { SITE } from '../site.mjs';
 
 // Legal text reproduced verbatim from the firm's existing disclosure page. Do not reword.
-const DOCS = '/docs/';
 
-export default {
+export default () => ({
   slug: 'disclosure',
   title: 'Disclosures',
   description: 'Polley Wealth Management disclosures: custodian protections, Form ADV, privacy policy and website disclosure.',
@@ -32,12 +32,7 @@ export default {
     section({
       n: 2, tone: 'stone', eyebrow: 'Documents',
       title: 'Form ADV and <em>privacy policy.</em>',
-      body: tiles([
-        ['PWM Privacy Policy', 'PDF', `${DOCS}privacy-policy.pdf`, 'Download'],
-        ['PWM ADV 2A 2.2.2026', 'PDF', `${DOCS}adv-part-2a.pdf`, 'Download'],
-        ['Polley ADV Part 2B 1.29.2026', 'PDF', `${DOCS}adv-part-2b-polley.pdf`, 'Download'],
-        ['Kite ADV Part 2B 1.29.2026', 'PDF', `${DOCS}adv-part-2b-kite.pdf`, 'Download'],
-      ], { cols: 4 }),
+      body: tiles(SITE.docs.map(([label, href]) => [label, 'PDF', href, 'Download']), { cols: Math.min(4, Math.max(2, SITE.docs.length)) }),
     }),
 
     section({
@@ -48,4 +43,4 @@ export default {
       ])}</div>`,
     }),
   ].join('\n'),
-};
+});

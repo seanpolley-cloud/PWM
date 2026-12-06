@@ -1,6 +1,6 @@
 import { hero, section, steps, quote, index, link, btn } from '../ui.mjs';
 
-export default {
+export default () => ({
   slug: 'planning-process',
   section: 'firm',
   title: 'Planning Process',
@@ -43,4 +43,4 @@ export default {
       ]),
     }),
   ].join('\n'),
-};
+});

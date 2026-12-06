@@ -1,7 +1,7 @@
 import { hero, section, quote, fieldsForm, details } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'ambassadors',
   section: 'firm',
   title: 'Ambassadors',
@@ -29,7 +29,6 @@ export default {
         [['Referred by (your name)', 'referred_by', 'text', true], ['Your phone', 'referrer_phone', 'tel']],
         ['Your email', 'referrer_email', 'email', true],
       ],
-      note: 'Your email app opens with the introduction addressed to our office. Press send to deliver it.',
     })}
   </div>
 </section>`,
@@ -45,4 +44,4 @@ export default {
 </div></section>`,
   ].join('\n'),
   cta: false,
-};
+});

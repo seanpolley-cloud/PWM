@@ -1,7 +1,7 @@
 import { hero, section, prose, cols, grid, bullets, ledger, tiles, note, link, btn, quote } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'our-firm',
   section: 'firm',
   title: 'Our Firm',
@@ -10,7 +10,7 @@ export default {
     hero({
       eyebrow: 'Our Firm',
       title: 'Independent. Fiduciary. <em>Uncompromisingly client-first.</em>',
-      lede: 'Private wealth management, financial planning and Virtual Family Office services for successful professionals, business owners and high-net-worth families, in Orlando and beyond.',
+      lede: 'Private wealth management and financial planning for successful professionals, business owners and high-net-worth families, in Orlando and beyond.',
       actions: btn('Schedule a conversation', '/contact') + link('Our planning process', '/planning-process'),
       image: '/img/salon.webp',
       alt: 'A light-filled private office looking out onto live oaks',
@@ -22,7 +22,7 @@ export default {
       body: cols(
         ['For over 30 years, our advisors have helped clients grow, preserve and transfer wealth through sound, professional and unbiased guidance. From retirement income and tax planning to risk management and investment management, the approach is life-focused and long-term.',
           'We work alongside your attorneys, CPAs and business advisors to deliver one integrated strategy built around your goals.'],
-        ['The firm has been named Best of Orlando for Financial Consultant, Top Wealth Manager in Orlando and Best Financial Advisors in Orlando. The recognition matters less than what earns it: integrity, transparency and personal service.',
+        ['Our founder, Sean Polley, has been named Best of Orlando for Financial Consultant, Top Wealth Manager in Orlando and Best Financial Advisors in Orlando. The recognition matters less than what earns it: integrity, transparency and personal service.',
           'Our philosophy is simple. Make wealth management easier to understand and more effective to put into practice, with clear strategies and transparent recommendations that support informed decisions.']
       ),
     }),
@@ -39,8 +39,8 @@ export default {
 
     section({
       n: 3, eyebrow: 'What we do',
-      title: 'Institution-grade strategies, <em>with personal service.</em>',
-      intro: 'We bring the tax-efficient strategies usually reserved for ultra-high-net-worth families within reach through our Virtual Family Office framework.',
+      title: 'Institutional-grade strategies, <em>with personal service.</em>',
+      intro: 'We bring the tax-efficient strategies usually reserved for ultra-high-net-worth families within reach.',
       body: bullets([
         'Comprehensive wealth and investment management',
         'Tax planning and mitigation strategies',
@@ -87,4 +87,4 @@ export default {
     }),
   ].join('\n'),
   cta: { primary: ['Schedule a conversation', '/contact'], secondary: ['Book an introduction online', SITE.book] },
-};
+});

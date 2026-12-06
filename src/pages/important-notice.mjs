@@ -3,7 +3,7 @@ import { btn, link } from '../ui.mjs';
 // Third-party notice shown before a visitor leaves for Schwab. Wording kept from the firm's existing notice.
 export const SCHWAB = 'https://client.schwab.com/Login/SignOn/CustomerCenterLogin.aspx?&kc=y&sim=y';
 
-export default {
+export default () => ({
   slug: 'important-notice',
   title: 'Important Notice',
   description: 'You are leaving the Polley Wealth Management website for the Charles Schwab & Co., Inc. website.',
@@ -24,4 +24,4 @@ export default {
     <p>Charles Schwab offers a variety of resources for developing an effective investment strategy. For personalized guidance, consider reaching out to Polley Wealth Management, which can help tailor your investment approach to meet your financial goals.</p>
   </div>
 </div></section>`,
-};
+});

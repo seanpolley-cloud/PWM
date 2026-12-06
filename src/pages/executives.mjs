@@ -1,9 +1,10 @@
 import { hero, section, cols, ledger, grid, bullets, note, index, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'executives',
   section: 'clients',
+  noindex: true, // hidden for now: not linked anywhere and kept out of search
   title: 'Wealth Management for Executives',
   description: 'Executive wealth management from Polley Wealth Management in Orlando: equity compensation, stock options, tax, estate and retirement planning for corporate leaders.',
   body: [
@@ -72,4 +73,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Your success deserves <em>a strategy worthy of it.</em>', text: 'Schedule a confidential consultation by phone or video.', secondary: ['Book a call online', SITE.book] },
-};
+});

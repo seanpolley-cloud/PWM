@@ -3,7 +3,7 @@ import { SITE } from '../site.mjs';
 
 const plan = (price, text) => [`<p class="eyebrow" style="margin-bottom:4px"><b>${price}</b></p>`, text];
 
-export default {
+export default () => ({
   slug: 'financial-plans',
   section: 'services',
   title: 'Financial Plans',
@@ -19,7 +19,7 @@ export default {
     section({
       n: 1, eyebrow: 'The complete plan',
       title: 'The Total <em>Financial Plan.</em>',
-      body: `<div class="grid grid--2">${note('Total Financial Plan · from $3,497', 'A comprehensive plan that brings every individual plan together, including business valuation, investment analysis, a retirement income plan and tax planning analysis, for every aspect of your financial life.', btn('Request the Total Financial Plan', '/contact'))}${note('Wealth Plan Gold · from $10,000', 'Our most comprehensive one-time engagement: short- and long-term goals, the tasks to reach them and the investment strategies to support them.', link('Explore Wealth Plan Gold', '/wealth-plan-gold'))}</div>`,
+      body: `<div class="offset">${note('Total Financial Plan · from $3,497', 'A comprehensive plan that brings every individual plan together, including business valuation, investment analysis, a retirement income plan and tax planning analysis, for every aspect of your financial life.', btn('Request the Total Financial Plan', '/contact'))}</div>`,
     }),
 
     section({
@@ -56,4 +56,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Choose a plan, <em>or talk it through first.</em>', text: 'Discuss by phone or video, whichever suits you.', primary: ['Request a plan', '/contact'], secondary: ['Book a call online', SITE.book] },
-};
+});

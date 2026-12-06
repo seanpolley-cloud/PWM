@@ -1,7 +1,7 @@
 import { hero, section, form, details, note, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'contact',
   title: 'Contact',
   description: 'Contact Polley Wealth Management in downtown Orlando. Book an introduction call, schedule with an advisor or send us a note.',
@@ -31,4 +31,4 @@ export default {
       body: `<div class="offset">${details()}</div>`,
     }),
   ].join('\n'),
-};
+});

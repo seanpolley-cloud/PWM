@@ -4,7 +4,7 @@ import { SITE } from '../site.mjs';
 const list = (items) => `<div class="prose"><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
 const fee = (a, b) => `<p class="eyebrow eyebrow--light" style="margin-top:22px">Onboarding ${a}<i></i>${b}</p>`;
 
-export default {
+export default () => ({
   slug: 'private-client',
   section: 'services',
   title: 'Private Client',
@@ -49,24 +49,24 @@ export default {
     section({
       n: 3, tone: 'dark', id: 'memberships', eyebrow: 'Memberships',
       title: 'Three levels of <em>ongoing partnership.</em>',
-      intro: 'Each membership includes year-round coordination, your Personal Financial Dashboard and access to the Polley Family Office specialist network.',
+      intro: 'Each membership includes year-round coordination, your Personal Financial Dashboard and virtual family office access to Polley Family Office, a separate company.',
       body: grid([
         ['Bronze', list([
           'Annual review meeting with your advisor',
           'Ongoing collaboration and coordination year-round',
-          'Unlimited non-tax planning priorities, carried out by our family office specialists',
+          'Unlimited non-tax planning priorities, carried out by Polley Family Office specialists',
           'Personal Financial Dashboard',
           'Healthcare and Financial Power of Attorney documents for family members',
-          'Access to the Polley Family Office specialist network',
+          'Virtual family office access to Polley Family Office',
         ]) + fee('$1,000', '$250 a month')],
         ['Silver', list([
           'Annual review meeting, plus up to three more planning meetings each year',
           'Ongoing collaboration and coordination year-round',
-          'Unlimited non-tax planning priorities, carried out by our family office specialists',
+          'Unlimited non-tax planning priorities, carried out by Polley Family Office specialists',
           'Dedicated financial planning: retirement projections, cash flow management and income strategy',
           'Personal Financial Dashboard',
           'Healthcare and Financial Power of Attorney documents for family members',
-          'Access to the Polley Family Office specialist network',
+          'Virtual family office access to Polley Family Office',
         ]) + fee('$1,000', '$600 a month')],
         ['Gold', list([
           'Annual review meeting, plus more planning meetings as needed',
@@ -75,7 +75,7 @@ export default {
           'Always-current planning across investments, taxes, estate and business interests',
           'Personal and Business Financial Dashboard',
           'Healthcare and Financial Power of Attorney documents for family members',
-          'Access to the Polley Family Office specialist network',
+          'Virtual family office access to Polley Family Office',
         ]) + fee('$1,000', 'Tailored monthly fee')],
       ], { cols: 3, numbered: false }) + `<div class="actions">${btn('Get started', SITE.book, 'paper')}</div>`,
     }),
@@ -84,7 +84,7 @@ export default {
       n: 4, eyebrow: 'The family office',
       title: 'What is <em>a family office?</em>',
       body: prose(['A family office is a private firm that manages the complete financial life of a wealthy family. It brings the family’s advisors, accountants, attorneys, insurance agents and bankers into one coordinated team that sees every account and obligation at once.',
-        'Services include investment management, tax planning, estate planning, philanthropy, insurance, business advisory and legal coordination.',
+        'Services include investment management, tax planning, estate planning, philanthropy, insurance, business advisory and legal coordination. Polley Family Office is a separate company from Polley Wealth Management. Polley Private Client members get virtual family office access to it as part of their membership.',
         `<p>${link('Explore Polley Family Office', '/polley-family-office')}</p>`]),
     }),
 
@@ -104,4 +104,4 @@ export default {
     }),
   ].join('\n'),
   cta: { primary: ['Schedule a conversation', '/contact'], secondary: ['Book an introduction online', SITE.book] },
-};
+});

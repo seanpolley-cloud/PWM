@@ -1,7 +1,7 @@
 import { hero, section, tiles, note, link } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'client-portals',
   title: 'Client Portals',
   description: 'Sign in to your Polley Wealth Management financial dashboard, custodian accounts and private banking platforms.',
@@ -51,4 +51,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Need help with <em>an account?</em>', text: 'Our team can walk you through any portal by phone or video.', primary: ['Contact us', '/contact'] },
-};
+});

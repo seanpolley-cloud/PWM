@@ -3,7 +3,7 @@ import { SITE } from '../site.mjs';
 
 const CAL = 'https://findash.ai/book/polley-wealth-management';
 
-export default {
+export default () => ({
   slug: 'sean-polley',
   section: 'firm',
   title: 'Sean Polley, Founder and Private Wealth Manager',
@@ -114,4 +114,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Begin a conversation <em>with Sean Polley.</em>', primary: ['Schedule with Sean', CAL], secondary: [SITE.phone, `tel:${SITE.tel}`] },
-};
+});

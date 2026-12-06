@@ -1,7 +1,7 @@
 import { hero, section, grid, note, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'careers',
   section: 'firm',
   title: 'Careers',
@@ -12,7 +12,7 @@ export default {
       eyebrow: 'Careers',
       title: 'Be independent, <em>not alone.</em>',
       lede: 'We are on a mission to give everyone confidence in their financial future. If you have a passion for working with people, we would like to hear from you.',
-      actions: btn('Send your resume', 'mailto:info@polleywealth.com?subject=Careers') + link('Call the office', `tel:${SITE.tel}`),
+      actions: btn('Send your resume', `mailto:${SITE.email}?subject=Careers`) + link('Call the office', `tel:${SITE.tel}`),
     }),
 
     section({
@@ -29,8 +29,8 @@ export default {
     section({
       n: 2, tone: 'stone', eyebrow: 'How to apply',
       title: 'Send us <em>your resume.</em>',
-      body: `<div class="grid grid--2">${note('New to wealth management', 'Send your resume and write Internship, New Graduate or Career Changer in the subject line.', link('Email your resume', 'mailto:info@polleywealth.com?subject=Internship%20%2F%20New%20Graduate%20%2F%20Career%20Changer'))}${note('Experienced advisors', 'Send your resume and write Experienced Advisor in the subject line.', link('Email your resume', 'mailto:info@polleywealth.com?subject=Experienced%20Advisor'))}</div>`,
+      body: `<div class="grid grid--2">${note('New to wealth management', 'Send your resume and write Internship, New Graduate or Career Changer in the subject line.', link('Email your resume', `mailto:${SITE.email}?subject=Internship%20%2F%20New%20Graduate%20%2F%20Career%20Changer`))}${note('Experienced advisors', 'Send your resume and write Experienced Advisor in the subject line.', link('Email your resume', `mailto:${SITE.email}?subject=Experienced%20Advisor`))}</div>`,
     }),
   ].join('\n'),
   cta: { title: 'Questions about <em>a career with us?</em>', text: 'Call the office and we will be glad to talk.', primary: ['Contact the firm', '/contact'], secondary: [SITE.phone, `tel:${SITE.tel}`] },
-};
+});

@@ -3,7 +3,7 @@ import { SITE } from '../site.mjs';
 
 const S = (t) => `https://polleywealth.seminarsoncall.com/seminar/${t}`;
 
-export default {
+export default () => ({
   slug: 'seminars-on-call',
   section: 'insights',
   title: 'Seminars On Call',
@@ -37,4 +37,4 @@ export default {
     }),
   ].join('\n'),
   cta: false,
-};
+});

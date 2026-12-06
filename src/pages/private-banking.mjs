@@ -1,6 +1,6 @@
 import { hero, section, grid, tiles, index, btn, link } from '../ui.mjs';
 
-export default {
+export default () => ({
   slug: 'private-banking',
   section: 'services',
   title: 'Private Banking',
@@ -44,4 +44,4 @@ export default {
       body: index([['Portfolio Management', '/portfolio-management'], ['Private Client', '/private-client'], ['Polley Family Office', '/polley-family-office'], ['Business Owners', '/business-owners']]),
     }),
   ].join('\n'),
-};
+});

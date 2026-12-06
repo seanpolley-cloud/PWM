@@ -1,7 +1,7 @@
 import { hero, section, cols, grid, ledger, bullets, facts, faq, note, link, btn, prose } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'portfolio-management',
   section: 'services',
   title: 'Portfolio Management',
@@ -139,4 +139,4 @@ export default {
     primary: ['Request a portfolio review', '/contact'],
     secondary: ['Book an introduction online', SITE.book],
   },
-};
+});

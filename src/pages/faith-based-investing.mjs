@@ -1,7 +1,7 @@
 import { hero, section, cols, quote, grid, btn, link } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'faith-based-investing',
   section: 'services',
   title: 'Faith-Based Investing',
@@ -42,4 +42,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Ready to align your portfolio <em>with faith-based principles?</em>', text: 'Talk with an advisor by phone or video, whichever suits you.', secondary: ['Book a time online', SITE.book] },
-};
+});

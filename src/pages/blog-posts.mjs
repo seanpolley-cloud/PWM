@@ -1,7 +1,7 @@
 // One page per Inside Wealth article, at /blog/f/<slug> (the same addresses the old site used).
 import { hero, section, note, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
-import { POSTS, url, when, esc, topic, card, related } from '../blog.mjs';
+import { CONTENT, url, when, esc, topic, card, related } from '../blog.mjs';
 
 const ASSESS = 'https://myfiveminute.azurewebsites.net/quiz/SelectQuiz/seanpolley';
 
@@ -11,7 +11,7 @@ const cover = (p) => (p.image && !p.coverInBody
   : '');
 
 function page(post, i) {
-  const newer = POSTS[i - 1], older = POSTS[i + 1];
+  const POSTS = CONTENT.posts, newer = POSTS[i - 1], older = POSTS[i + 1];
   const schema = {
     '@context': 'https://schema.org', '@type': 'BlogPosting',
     headline: post.title, description: post.excerpt, datePublished: post.date,
@@ -66,4 +66,7 @@ function page(post, i) {
   };
 }
 
-export default POSTS.map(page);
+export default () => CONTENT.posts.map(page);
+
+// A single article, for previews of drafts in the admin panel.
+export const one = (post) => page(post, CONTENT.posts.findIndex((p) => p.slug === post.slug));

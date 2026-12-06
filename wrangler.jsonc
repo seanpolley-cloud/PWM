@@ -2,8 +2,23 @@
   "name": "polley-wealth-homepage",
   "account_id": "b79bc19547a3d55292307f63a9138011", // Sean.polley@polleywealth.com's Account
   "compatibility_date": "2026-11-01",
-  // polleywealth.com is served by this Worker through a route, so the zone's DNS records stay as they are.
+  // One Worker renders the website from the content database and serves the admin panel.
+  "main": "src/worker.mjs",
+  // polleywealth.com is served through a route, so the zone's DNS records stay as they are.
+  // admin.polleywealth.com is a Custom Domain: Cloudflare creates its DNS record and certificate.
   // www.polleywealth.com is handled by the redirect Worker in www-redirect/.
-  "routes": [{ "pattern": "polleywealth.com/*", "zone_name": "polleywealth.com" }],
-  "assets": { "directory": "./public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
+  "routes": [
+    { "pattern": "polleywealth.com/*", "zone_name": "polleywealth.com" },
+    { "pattern": "admin.polleywealth.com", "custom_domain": true }
+  ],
+  // Files in public/ (styles, scripts, images, PDFs). Pages are not files: the Worker renders them.
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": false },
+  // The admin panel's own files are bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["admin-ui/*", "**/admin-ui/*"], "fallthrough": false }],
+  // Content: articles, settings, page text changes, messages, redirects, activity.
+  "d1_databases": [{ "binding": "DB", "database_name": "polley-cms", "database_id": "5c38c394-f3c3-4d08-9b65-542e6de8e31d", "migrations_dir": "migrations" }],
+  // Files uploaded in the admin panel.
+  "kv_namespaces": [{ "binding": "MEDIA", "id": "c23c3494ae844374a33428af604da724" }],
+  "observability": { "enabled": true }
+  // Secrets (set with `npx wrangler secret put`): ADMIN_PASSCODE, SESSION_SECRET.
 }

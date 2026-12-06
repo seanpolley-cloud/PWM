@@ -1,7 +1,7 @@
 import { SITE, NAV, FOOT } from './site.mjs';
 import { cta } from './ui.mjs';
 
-export const V = '9';
+export const V = '11';
 
 const logo = (cls = '') => `<span class="logo ${cls}"><img class="logo__d" src="/img/logo-dark.webp" alt="" width="803" height="225"><img class="logo__l" src="/img/logo-light.webp" alt="" width="803" height="225"></span>`;
 
@@ -37,13 +37,13 @@ function footer() {
     <div class="footer__top">
       <div class="footer__brand">
         <a class="brand brand--foot" href="/" aria-label="Polley Wealth Management, home">${logo('logo--light')}</a>
-        <p>Independent, fiduciary private wealth management for successful professionals, business owners and families.</p>
+        <p>${SITE.blurb}</p>
         <address>${SITE.address.join('<br>')}<br><a href="tel:${SITE.tel}">${SITE.phone}</a></address>
       </div>
       ${FOOT.map(([h, links]) => `<nav aria-label="${h}"><h2>${h}</h2>${links.map(([l, u]) => `<a href="${u}">${l}</a>`).join('')}</nav>`).join('')}
     </div>
     <div class="footer__bottom">
-      <p class="footer__legal">Services are offered through Polley Wealth Management LLC, a Registered Investment Adviser and independent financial advisory firm headquartered in Orlando, Florida. Registration does not imply a certain level of skill or training. See the <a href="/disclosure">full disclosure</a>.</p>
+      <p class="footer__legal">${SITE.legal}</p>
       <div class="footer__row">
         <p>© ${new Date().getFullYear()} Polley Wealth Management LLC. All rights reserved.</p>
         <p class="footer__social">${SITE.social.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join('')}</p>
@@ -51,6 +51,22 @@ function footer() {
     </div>
   </div>
 </footer>`;
+}
+
+/* Announcement bar, switched on and written in the admin panel. */
+function banner() {
+  const b = SITE.banner || {};
+  if (!b.on || !b.text) return '';
+  const key = attr(b.text + (b.href || '')).slice(0, 80);
+  return `<aside class="banner" data-key="${key}" role="region" aria-label="Announcement"><p>${b.text}</p>${b.href ? `<a class="textlink textlink--light" href="${attr(b.href)}">${b.label || 'Learn more'}</a>` : ''}<button class="banner__x" type="button" aria-label="Dismiss announcement">×</button></aside>`;
+}
+
+/* Google Analytics, when a measurement ID (G-XXXX) is set in the admin panel. */
+function analytics() {
+  const id = String(SITE.analytics || '').trim();
+  if (!/^G-[A-Z0-9]{4,}$/i.test(id)) return '';
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${id}');</script>`;
 }
 
 const attr = (s) => String(s).replace(/&(?!#?\w+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -68,7 +84,7 @@ export function render(page) {
 <meta name="description" content="${attr(page.description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
 <meta property="og:type" content="${page.type || 'website'}">
-<meta property="og:site_name" content="Polley Wealth Management">
+<meta property="og:site_name" content="${attr(SITE.name)}">
 <meta property="og:title" content="${attr(page.title)}">
 <meta property="og:description" content="${attr(page.description)}">
 <meta property="og:url" content="${url}">
@@ -85,6 +101,7 @@ ${page.head || ''}
 ${page.preload ? `<link rel="preload" as="image" href="${page.preload}">` : ''}
 <link rel="stylesheet" href="/styles.css?v=${V}">
 <script>document.documentElement.classList.add('js')</script>
+${analytics()}
 </head>
 <body class="page-${(page.slug || 'home').split('/')[0]}">
 ${header(page)}
@@ -93,6 +110,7 @@ ${page.body}
 ${page.cta === false ? '' : cta(page.cta || {})}
 </main>
 ${footer()}
+${banner()}
 <script src="/vendor/lenis.min.js"></script>
 <script src="/app.js?v=${V}"></script>
 </body>

@@ -1,7 +1,7 @@
 import { hero, section, cols, grid, ledger, note, btn, link } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'crypto-portfolios',
   section: 'services',
   title: 'Crypto Portfolios',
@@ -62,4 +62,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Exploring a measured, <em>risk-managed allocation?</em>', text: 'Let’s talk about how digital assets might fit into your overall financial picture.', secondary: ['Book a time online', SITE.book] },
-};
+});

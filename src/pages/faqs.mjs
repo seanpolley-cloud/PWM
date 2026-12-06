@@ -1,7 +1,7 @@
 import { hero, section, faq, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'faqs',
   section: 'insights',
   title: 'Frequently Asked Questions',
@@ -10,7 +10,7 @@ export default {
     hero({
       eyebrow: 'FAQs',
       title: 'Straight answers <em>to common questions.</em>',
-      lede: 'If you can’t find the answer you need, email <a href="mailto:info@polleywealth.com">info@polleywealth.com</a> or call the office.',
+      lede: `If you can’t find the answer you need, email <a href="mailto:${SITE.email}">${SITE.email}</a> or call the office.`,
       actions: btn('Schedule an introduction', SITE.book) + link(SITE.phone, `tel:${SITE.tel}`),
     }),
 
@@ -28,8 +28,8 @@ export default {
         ['What does “fiduciary” mean, and why is it important?',
           'A fiduciary is required by law to act in your best interest at all times. Unlike brokers, who may recommend products that generate commissions, we are fee-based advisors with complete transparency. That means no hidden agendas and no conflicts of interest, only advice aligned with your financial goals.'],
         ['What services do you provide?',
-          ['<ul><li><a href="/private-client">Private Client Service</a>, which may include our Virtual Family Office</li><li><a href="/portfolio-management">Portfolio Management</a></li><li><a href="/private-banking">Private Banking</a></li><li><a href="/workplace-accounts">Workplace Accounts</a></li><li><a href="/faith-based-investing">Faith-Based Investments</a></li></ul>',
-            'Our Virtual Family Office model covers five pillars:',
+          ['<ul><li><a href="/private-client">Private Client Service</a>, which includes virtual family office access to <a href="/polley-family-office">Polley Family Office</a>, a separate company</li><li><a href="/portfolio-management">Portfolio Management</a></li><li><a href="/private-banking">Private Banking</a></li><li><a href="/workplace-accounts">Workplace Accounts</a></li><li><a href="/faith-based-investing">Faith-Based Investments</a></li></ul>',
+            'Polley Family Office’s virtual family office model covers five pillars:',
             '<ul><li><strong>Wealth management:</strong> investment strategy, portfolio construction and retirement planning</li><li><strong>Tax planning:</strong> advanced strategies to minimize lifetime taxes</li><li><strong>Risk mitigation:</strong> asset protection, insurance and liability reduction</li><li><strong>Business advisory:</strong> growth, succession and exit strategies for business owners</li><li><strong>Legal and estate coordination:</strong> structuring trusts, estate planning and wealth transfer</li></ul>']],
         ['Do you coordinate with my CPA and attorney?',
           'Yes. One of the biggest mistakes affluent families make is relying on fragmented advice. We serve as your central point of coordination, so your CPA, attorney and other advisors work together under one strategy instead of in silos.'],
@@ -46,4 +46,4 @@ export default {
     }),
   ].join('\n'),
   cta: { title: 'Ready for <em>an introduction call?</em>', text: 'A short conversation with Sean Polley to see whether there is a mutual fit.', primary: ['Schedule an introduction', SITE.book], secondary: [SITE.phone, `tel:${SITE.tel}`] },
-};
+});

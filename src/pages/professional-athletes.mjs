@@ -1,7 +1,7 @@
 import { hero, section, cols, split, ledger, grid, note, index, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-export default {
+export default () => ({
   slug: 'professional-athletes',
   section: 'clients',
   title: 'Wealth Management for Professional Athletes',
@@ -79,4 +79,4 @@ export default {
     }),
   ].join('\n'),
   cta: { secondary: ['Book a call online', SITE.book] },
-};
+});

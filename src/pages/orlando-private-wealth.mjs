@@ -1,7 +1,7 @@
 import { hero, section, prose, cols, ledger, grid, faq, index, link, btn } from '../ui.mjs';
 import { SITE } from '../site.mjs';
 
-const QA = [
+const QA = () => [
   ['What is private wealth management?', 'Private wealth management is a comprehensive advisory service that coordinates investments, tax strategy, estate planning, retirement income, risk management and other financial disciplines into a single strategy. It is designed for individuals and families whose wealth has grown enough to require that level of coordination. The goal is to help clients make informed decisions about their full financial picture, with all the moving parts accounted for.'],
   ['How is Polley Wealth Management different from a financial advisor at a bank or brokerage?', 'Polley Wealth Management is an independent registered investment adviser. We have no proprietary products, no sales quotas and no institutional inventory to place. We operate under a fiduciary standard, meaning our obligation runs to the client. Advisers at banks and brokerages may operate under a suitability standard, which allows recommendations that are appropriate but not necessarily in the client’s best interest.'],
   ['What types of clients does Polley Wealth Management serve?', 'We serve high-net-worth families, physicians, attorneys, business owners and professional athletes in Florida and throughout the country. Our clients share a common trait: their wealth has grown past the point where a single-product or single-account approach serves them well, and they need an adviser who can coordinate across every financial discipline.'],
@@ -10,14 +10,14 @@ const QA = [
   ['Where is Polley Wealth Management located?', `Our office is in downtown Orlando at ${SITE.address.join(', ')}. We serve clients throughout Florida, including Winter Park, Maitland, Windermere, Lake Nona, Dr. Phillips, Celebration and the surrounding communities.`],
 ];
 
-export default {
+export default () => ({
   slug: 'orlando-private-wealth',
   section: 'firm',
   title: 'Orlando Private Wealth Management',
   description: 'Private wealth management in Orlando, Florida: an independent, fiduciary RIA coordinating investments, taxes, estate and retirement planning for high-net-worth families and professionals.',
   head: `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: QA.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: QA().map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   }).replace(/</g, '\\u003c')}</script>`,
   body: [
     hero({
@@ -68,7 +68,7 @@ export default {
       n: 4, tone: 'stone', eyebrow: 'Questions',
       title: 'Frequently <em>asked questions.</em>',
       intro: `If you cannot find the answer you need, email <a href="mailto:${SITE.email}">${SITE.email}</a> or call <a href="tel:${SITE.tel}">${SITE.phone}</a>.`,
-      body: faq(QA),
+      body: faq(QA()),
     }),
 
     section({
@@ -91,4 +91,4 @@ export default {
     }),
   ].join('\n'),
   cta: { secondary: ['Book a call online', SITE.book] },
-};
+});

@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node src/build.mjs",
-    "dev": "node src/build.mjs && npx wrangler dev",
-    "deploy": "node src/build.mjs && npx wrangler deploy",
+    "dev": "npx wrangler dev",
+    "check": "node scripts/check.mjs",
+    "db:migrate": "npx wrangler d1 migrations apply polley-cms --remote",
+    "db:migrate:local": "npx wrangler d1 migrations apply polley-cms --local",
+    "db:seed": "node scripts/seed.mjs > .wrangler/seed.sql && npx wrangler d1 execute polley-cms --remote --file .wrangler/seed.sql",
+    "db:seed:local": "node scripts/seed.mjs > .wrangler/seed.sql && npx wrangler d1 execute polley-cms --local --file .wrangler/seed.sql",
+    "deploy": "node scripts/check.mjs && npx wrangler deploy",
     "deploy:www": "npx wrangler deploy -c www-redirect/wrangler.jsonc"
   }
 }
