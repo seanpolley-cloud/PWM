@@ -7,6 +7,8 @@ export default () => ({
   description: "Independent, fiduciary private wealth management for successful professionals, business owners and families in Orlando.",
   overlay: true,
   preload: "/img/skyline.webp",
+  // Google Business Profile ownership verification.
+  head: '<meta name="business-profile-verification" content="ena2G0S2p4qgKA2p4FntlaczqirQQE2XmcinyiyGIns">',
   cta: false,
   body: `<!-- HERO -->
 <section class="hero">
