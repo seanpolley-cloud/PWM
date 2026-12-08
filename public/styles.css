@@ -420,7 +420,9 @@ body.menu-open .nav{color:var(--paper);background:none;box-shadow:none;backdrop-
 .footer__legal a{border-bottom:1px solid var(--lline)}
 .footer__row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px 30px;margin-top:22px;font-size:13px}
 .footer__row>p:first-child{opacity:.6}
-.footer__social{display:flex;flex-wrap:wrap;gap:8px 22px}
+.footer__social{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.footer__social .footer__icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:-9px -4px;border-radius:50%;opacity:.8;transition:opacity .2s,color .2s,background .2s}
+.footer__social .footer__icon:hover,.footer__social .footer__icon:focus-visible{opacity:1;background:rgba(255,255,255,.08)}
 
 /* 404 */
 .lost{min-height:70vh;display:grid;align-content:center}

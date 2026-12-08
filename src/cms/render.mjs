@@ -32,6 +32,7 @@ export async function renderSite(request, env, ctx, opts = {}) {
   if (opts.preview) path = path.replace(/^\/preview/, '') || '/';
   if (path === '/robots.txt') return robots();
   if (path === '/sitemap.xml') return sitemap(env);
+  if (path === '/feed.xml' || path === '/blog/feed.xml') return feed(env);
 
   const r = resolve(path);
   const needPosts = r.kind === 'post' || r.slug === 'blog';
@@ -67,6 +68,8 @@ export async function renderSite(request, env, ctx, opts = {}) {
   }
 
   let html = applyOverrides(render(page), state.overrides);
+  // Visits in the admin panel's preview are not counted by Realific.
+  if (opts.preview) html = html.replace(/<!--realific-->[\s\S]*?<!--\/realific-->\n?/, '');
   if (opts.edit) html = withEditor(html, r.pageKey, opts.version || '1');
   else if (opts.preview) html = html.replace('</body>', '<div class="pwm-preview-tag">Preview</div><style>.pwm-preview-tag{position:fixed;left:12px;bottom:12px;z-index:99;background:#b39a63;color:#171717;font:600 11px/1 sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:8px 12px}</style></body>');
 
@@ -106,6 +109,43 @@ async function sitemap(env) {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, {
     headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
+}
+
+/* RSS feed of the latest articles. Social posting tools (Buffer, Zapier, Make, dlvr.it) can watch it and post each new article. */
+async function feed(env) {
+  let posts;
+  try {
+    posts = (await env.DB.prepare(`SELECT ${LIST_COLS} FROM posts WHERE status = 'published' ORDER BY date DESC, updated_at DESC LIMIT 20`).all()).results.map(toPost);
+  } catch { posts = fallbackState({}).posts.slice(0, 20); }
+  applySettings({});
+  const origin = SITE.origin;
+  const x = (s) => escHtml(String(s ?? '')).replace(/"/g, '&quot;');
+  const rfc = (d) => new Date(`${d}T12:00:00Z`).toUTCString();
+  const items = posts.map((p) => {
+    const link = `${origin}/blog/f/${encodeURI(p.slug)}`;
+    const img = p.image && p.image.src ? (p.image.src.startsWith('/') ? origin + p.image.src : p.image.src) : '';
+    const type = /\.png$/i.test(img) ? 'image/png' : /\.webp$/i.test(img) ? 'image/webp' : /\.gif$/i.test(img) ? 'image/gif' : 'image/jpeg';
+    return `    <item>
+      <title>${x(p.title)}</title>
+      <link>${x(link)}</link>
+      <guid isPermaLink="true">${x(link)}</guid>
+      <pubDate>${rfc(p.date)}</pubDate>
+      <description>${x(p.excerpt)}</description>
+${p.categories.map((c) => `      <category>${x(c)}</category>\n`).join('')}${img ? `      <enclosure url="${x(img)}" type="${type}" length="0"/>\n      <media:content url="${x(img)}" medium="image" type="${type}"${p.image.w ? ` width="${p.image.w}" height="${p.image.h}"` : ''}/>\n` : ''}    </item>`;
+  });
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Inside Wealth | ${x(SITE.name)}</title>
+    <link>${origin}/blog</link>
+    <atom:link href="${origin}/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Articles on wealth, retirement, estate and tax planning from ${x(SITE.name)}.</description>
+    <language>en-us</language>
+${posts[0] ? `    <lastBuildDate>${rfc(posts[0].date)}</lastBuildDate>\n` : ''}${items.join('\n')}
+  </channel>
+</rss>
+`;
+  return new Response(body, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
 
 export { log };

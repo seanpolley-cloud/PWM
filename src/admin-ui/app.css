@@ -159,7 +159,9 @@ a.stat:hover{transform:translateY(-2px)}
 /* article editor */
 .editor{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
 @media (max-width:1150px){.editor{grid-template-columns:1fr}}
-.editor__side{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
+.editor__side{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:4px}
+.editor__side>*{flex-shrink:0}
+@media (max-width:1150px){.editor__side{position:static;max-height:none;overflow:visible}}
 .rte{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 .rte__bar{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--line2);background:#fcfbf8;position:sticky;top:70px;z-index:5;border-radius:var(--r) var(--r) 0 0}
 .rte__bar button{height:32px;min-width:32px;border:0;background:none;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;color:var(--body);font-weight:600;font-size:13px}
@@ -268,3 +270,18 @@ dialog::backdrop{background:rgba(14,14,14,.45);backdrop-filter:blur(2px)}
 .banner-prev{background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:8px;display:flex;gap:14px;align-items:center;font-size:14px}
 .banner-prev a{color:var(--gold-l)}
 .seg svg{width:16px;height:16px;display:block}
+.logo{flex-shrink:0;display:block}
+.channels{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}
+.channels--sm{justify-content:flex-start;gap:7px;margin:0}
+#sh-copy .logo+.logo{margin-left:-4px}
+/* Sign-in extras: show/hide password, text links, settings section headings */
+.pw{position:relative;display:block}
+.pw input{padding-right:62px}
+.pw__t{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);font:600 12px var(--sans,inherit);letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;cursor:pointer;border-radius:4px}
+.pw__t:hover{color:var(--ink,#111);background:rgba(0,0,0,.05)}
+.linkbtn{border:0;background:none;padding:0;color:var(--gold-d,#8a6d2f);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--ink,#111)}
+.login__alt{text-align:center;margin:18px 0 0 !important}
+.login__form .err+.linkbtn{margin-top:8px}
+.sec-h{font:400 22px var(--serif);margin-bottom:6px}
+.sec-hr{border:0;border-top:1px solid var(--line2);margin:32px 0}

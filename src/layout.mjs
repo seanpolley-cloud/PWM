@@ -1,7 +1,8 @@
+import { socialKey, socialSvg } from './social-icons.mjs';
 import { SITE, NAV, FOOT } from './site.mjs';
 import { cta } from './ui.mjs';
 
-export const V = '11';
+export const V = '12';
 
 const logo = (cls = '') => `<span class="logo ${cls}"><img class="logo__d" src="/img/logo-dark.webp" alt="" width="803" height="225"><img class="logo__l" src="/img/logo-light.webp" alt="" width="803" height="225"></span>`;
 
@@ -46,7 +47,7 @@ function footer() {
       <p class="footer__legal">${SITE.legal}</p>
       <div class="footer__row">
         <p>© ${new Date().getFullYear()} Polley Wealth Management LLC. All rights reserved.</p>
-        <p class="footer__social">${SITE.social.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join('')}</p>
+        <p class="footer__social">${SITE.social.map(([l, u]) => { const k = socialKey(l, u); return k ? `<a href="${u}" target="_blank" rel="noopener" aria-label="${attr(l)}" title="${attr(l)}" class="footer__icon">${socialSvg(k, 18)}</a>` : `<a href="${u}" target="_blank" rel="noopener">${l}</a>`; }).join('')}</p>
       </div>
     </div>
   </div>
@@ -91,6 +92,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="cano
 <meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#171717">
+<link rel="alternate" type="application/rss+xml" title="Inside Wealth" href="/feed.xml">
 ${page.head || ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -102,6 +104,7 @@ ${page.preload ? `<link rel="preload" as="image" href="${page.preload}">` : ''}
 <link rel="stylesheet" href="/styles.css?v=${V}">
 <script>document.documentElement.classList.add('js')</script>
 ${analytics()}
+<!--realific--><script defer data-site="pk_7yiscdfIfbk6DU6_" src="https://realific.app/r.js"></script><!--/realific-->
 </head>
 <body class="page-${(page.slug || 'home').split('/')[0]}">
 ${header(page)}

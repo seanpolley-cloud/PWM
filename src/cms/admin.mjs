@@ -10,7 +10,7 @@ import { TOPICS, CONTENT } from '../blog.mjs';
 import { renderSite } from './render.mjs';
 import { getSettings, setSetting, log, toPost, LIST_COLS } from './db.mjs';
 import { sanitize, safeUrl, textOf } from './html.mjs';
-import { hasSession, login, logoutCookie, changePasscode, signOutEverywhere } from './auth.mjs';
+import { hasSession, login, logoutCookie, changePassword, signOutEverywhere, forgotPassword, resetPassword, recoveryEmail, USERNAME } from './auth.mjs';
 
 // A short fingerprint of the panel's files, so browsers fetch new versions after each deploy.
 const fp = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -45,11 +45,16 @@ export async function handleAdmin(request, env, ctx) {
     const r = await login(request, env);
     return json(r.body, r.status, r.cookie ? { 'set-cookie': r.cookie } : {});
   }
+  if ((p === '/api/forgot' || p === '/api/reset') && request.method === 'POST') {
+    if (!sameOrigin(request, env)) return json({ error: 'Forbidden' }, 403);
+    const r = await (p === '/api/forgot' ? forgotPassword : resetPassword)(request, env);
+    return json(r.body, r.status, r.cookie ? { 'set-cookie': r.cookie } : {});
+  }
   if (p === '/api/logout' && request.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': logoutCookie() });
 
   const settings = await getSettings(env);
   const authed = await hasSession(request, env, settings);
-  if (p === '/api/session') return json({ signedIn: authed });
+  if (p === '/api/session') return json({ signedIn: authed, mustChange: authed && !!settings.must_change });
 
   if (p.startsWith('/preview')) {
     if (!authed) return new Response('Sign in to preview.', { status: 401, headers: SECURITY });
@@ -69,6 +74,8 @@ export async function handleAdmin(request, env, ctx) {
   }
   if (!authed) return json({ error: 'Your session has ended. Sign in again.' }, 401);
   if (request.method !== 'GET' && (request.headers.get('x-pwm') !== '1' || !sameOrigin(request, env))) return json({ error: 'Forbidden' }, 403);
+  // A password someone else set works only to choose a new one.
+  if (settings.must_change && p !== '/api/admin/password') return json({ error: 'Choose your own password first.', mustChange: true }, 403);
 
   try {
     return await api(request, env, settings, p.slice('/api/admin/'.length).split('/').map(decodeURIComponent), url);
@@ -122,8 +129,10 @@ async function api(req, env, settings, parts, url) {
     if (M === 'GET' && id) {
       const post = toPost(await db.prepare('SELECT * FROM posts WHERE slug = ?1').bind(id).first());
       if (!post) fail('That article no longer exists.', 404);
-      return json({ post, topics: TOPICS });
+      const last = await db.prepare("SELECT at FROM activity WHERE action = 'social' AND instr(detail, ?1) > 0 ORDER BY id DESC LIMIT 1").bind(`(/blog/f/${id})`).first();
+      return json({ post, topics: TOPICS, social: { configured: !!settings.social_webhook, lastSent: last ? last.at : null } });
     }
+    if (M === 'POST' && id && sub === 'share') return sharePost(env, settings, id, await body(req));
     if (M === 'POST' && id && sub === 'restore') {
       const { revision } = await body(req);
       const rev = await db.prepare('SELECT * FROM post_revisions WHERE id = ?1 AND slug = ?2').bind(Number(revision), id).first();
@@ -220,7 +229,7 @@ async function api(req, env, settings, parts, url) {
     if (M === 'GET') {
       const values = {};
       for (const k of Object.keys(DEFAULTS)) if (k !== 'origin') values[k] = settings[k] ?? DEFAULTS[k];
-      return json({ values, defaults: DEFAULTS, webhook: settings.webhook || '', passcodeChanged: !!settings.passcode_hash });
+      return json({ values, defaults: DEFAULTS, webhook: settings.webhook || '', socialWebhook: settings.social_webhook || '', username: USERNAME, recoveryEmail: recoveryEmail(settings), emailReady: !!env.EMAIL });
     }
     if (M === 'PUT') {
       const b = await body(req);
@@ -231,7 +240,12 @@ async function api(req, env, settings, parts, url) {
         if (w && !/^https:\/\/[^\s]+$/.test(w)) fail('The webhook address must start with https://');
         await setSetting(env, 'webhook', w);
       }
-      await log(env, 'settings', `Updated ${Object.keys(clean).concat('webhook' in b ? ['notifications'] : []).join(', ')}`);
+      if ('socialWebhook' in b) {
+        const w = str(b.socialWebhook, 500, 'The social posting address');
+        if (w && !/^https:\/\/[^\s]+$/.test(w)) fail('The social posting address must start with https://');
+        await setSetting(env, 'social_webhook', w);
+      }
+      await log(env, 'settings', `Updated ${Object.keys(clean).concat('webhook' in b ? ['notifications'] : [], 'socialWebhook' in b ? ['social posting'] : []).join(', ')}`);
       return json({ ok: true });
     }
   }
@@ -324,10 +338,18 @@ async function api(req, env, settings, parts, url) {
   if (area === 'activity' && M === 'GET') return json({ activity: (await db.prepare('SELECT * FROM activity ORDER BY id DESC LIMIT 300').all()).results });
 
   /* ---------- security ---------- */
-  if (area === 'passcode' && M === 'POST') {
+  if (area === 'password' && M === 'POST') {
     const b = await body(req);
-    const r = await changePasscode(env, settings, b.current, b.next);
+    const r = await changePassword(env, settings, b.current, b.next);
     return json(r.body, r.status, r.cookie ? { 'set-cookie': r.cookie } : {});
+  }
+  if (area === 'recovery' && M === 'PUT') {
+    const b = await body(req);
+    const email = str(b.email, 200, 'Email').toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Enter a valid email address.');
+    await setSetting(env, 'recovery_email', email);
+    await log(env, 'security', `Password reset email changed to ${email}`);
+    return json({ ok: true, email });
   }
   if (area === 'sessions' && M === 'DELETE') {
     const r = await signOutEverywhere(env, settings);
@@ -417,4 +439,31 @@ async function savePost(env, b, currentSlug) {
   const verb = !existing ? 'Created' : existing.status !== status ? (status === 'published' ? 'Published' : 'Unpublished') : 'Updated';
   await log(env, 'article', `${verb} “${title}”`);
   return json({ ok: true, slug, status });
+}
+
+/* Send a published article to the social posting tool (a Zapier, Make or Buffer webhook), which posts it to the firm's channels. */
+async function sharePost(env, settings, slug, b) {
+  const hook = settings.social_webhook;
+  if (!hook || !/^https:\/\//.test(hook)) fail('Set up social posting first, under Site settings → Integrations.');
+  const post = toPost(await env.DB.prepare(`SELECT ${LIST_COLS} FROM posts WHERE slug = ?1`).bind(slug).first());
+  if (!post) fail('That article no longer exists.', 404);
+  if (post.status !== 'published') fail('Publish the article before sharing it.');
+  const text = str(b.text, 3000, 'The post');
+  if (!text) fail('Write the post first.');
+  const origin = SITE.origin;
+  const link = `${origin}/blog/f/${slug}`;
+  const image = post.image && post.image.src ? (post.image.src.startsWith('/') ? origin + post.image.src : post.image.src) : null;
+  let res;
+  try {
+    res = await fetch(hook, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        text, title: post.title, url: link, summary: post.excerpt, image, topics: post.categories, date: post.date,
+        hashtags: post.categories.map((c) => '#' + c.replace(/[^A-Za-z0-9]/g, '')).join(' '), sent: new Date().toISOString(),
+      }),
+    });
+  } catch { fail('The social posting tool could not be reached. Check the address under Site settings → Integrations.', 502); }
+  if (!res.ok) fail(`The social posting tool answered with an error (${res.status}). Check the address under Site settings → Integrations.`, 502);
+  await log(env, 'social', `Sent “${post.title}” to social media (/blog/f/${slug})`);
+  return json({ ok: true, sentAt: new Date().toISOString().replace('T', ' ').slice(0, 19) });
 }

@@ -34,6 +34,11 @@ if ((await get('/sitemap.xml')).status !== 200) errors.push('sitemap failed');
   const r = await renderSite(new Request('https://polleywealth.com/sitemap.xml'), { DB: dbStub }, null);
   const xml = await r.text();
   if (r.status !== 200 || !xml.includes('/blog/f/')) errors.push('sitemap from database rows failed: ' + r.status);
+  // the RSS feed that social posting tools watch
+  const f = await renderSite(new Request('https://polleywealth.com/feed.xml'), { DB: dbStub }, null);
+  const rss = await f.text();
+  const items = rss.split('<item>').length - 1;
+  if (f.status !== 200 || items < 1 || !rss.includes('<media:content url="https://polleywealth.com/') || /&(?!amp;|lt;|gt;|quot;|#)/.test(rss)) errors.push(`feed failed: ${f.status}, ${items} items`);
 }
 
 // Editor markers: every original must be found again in the page, and an override must round-trip.

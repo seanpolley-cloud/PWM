@@ -41,6 +41,7 @@
     try { res = await fetch('/api/admin/' + path, opts); } catch { throw new Error('No connection. Check the internet and try again.'); }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) { showLogin(data.error); throw Object.assign(new Error(data.error || 'Signed out'), { quiet: true }); }
+    if (res.status === 403 && data.mustChange && path !== 'password') { showChoose(); throw Object.assign(new Error(data.error), { quiet: true }); }
     if (!res.ok) throw new Error(data.error || 'Something went wrong.');
     return data;
   }
@@ -77,6 +78,11 @@
 
   /* ---------------- icons ---------------- */
   const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  /* Social network logos from Simple Icons (CC0), the same as src/social-icons.mjs. */
+  const BRAND = {"linkedin":{"d":"M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z","color":"#0A66C2"},"facebook":{"d":"M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z","color":"#0866FF"},"x":{"d":"M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z","color":"#000000"},"instagram":{"d":"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077","color":"#FF0069"},"google":{"d":"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z","color":"#4285F4"}};
+  const logo = (k, size = 16, color) => `<svg class="logo" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${color || BRAND[k].color}" aria-hidden="true"><path d="${BRAND[k].d}"/></svg>`;
+  const CHANNELS = ['linkedin', 'facebook', 'x', 'instagram', 'google'];
+
   const ICON = {
     home: I('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
     pages: I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
@@ -120,31 +126,108 @@
 
   /* ---------------- sign in ---------------- */
   let signedIn = false;
-  function showLogin(message) {
+  const pwField = (name, label, auto, hint = '') => `<label class="field"><span>${label}</span><span class="pw"><input type="password" name="${name}" autocomplete="${auto}" required><button type="button" class="pw__t" tabindex="-1">Show</button></span>${hint ? `<small>${hint}</small>` : ''}</label>`;
+  function authScreen(inner) {
     signedIn = false;
     dirty = null;
     app.innerHTML = `<div class="login">
       <div class="login__art"><img src="/img/logo-light.webp" alt="Polley Wealth Management"><blockquote>Everything on polleywealth.com, in one place.</blockquote><small>Website administration</small></div>
-      <div class="login__form"><form novalidate>
-        <h1>Welcome back</h1><p>Enter the admin passcode to continue.</p>
-        <label class="field"><span>Passcode</span><input type="password" name="passcode" autocomplete="current-password" required autofocus></label>
-        <button class="btn btn--primary btn--block" type="submit">${ICON.lock} Sign in</button>
-        <p class="err" role="alert">${e(message && message !== 'Signed out' ? message : '')}</p>
-      </form></div></div>`;
+      <div class="login__form"><form novalidate>${inner}<p class="err" role="alert"></p></form></div></div>`;
     const f = $('form', app);
+    f.addEventListener('click', (ev) => {
+      const t = ev.target.closest('.pw__t'); if (!t) return;
+      const i = t.previousElementSibling, show = i.type === 'password';
+      i.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; i.focus();
+    });
+    const first = $('input', f); if (first) first.focus();
+    return f;
+  }
+  const post = async (path, body) => {
+    let res;
+    try { res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { return { ok: false, data: { error: 'No connection. Check the internet and try again.' } }; }
+    return { ok: res.ok, data: await res.json().catch(() => ({})) };
+  };
+  const enter = () => { signedIn = true; shell(); route(); };
+
+  function showLogin(message) {
+    const f = authScreen(`<h1>Welcome back</h1><p>Sign in to manage the website.</p>
+      <label class="field"><span>Username</span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      ${pwField('password', 'Password', 'current-password')}
+      <button class="btn btn--primary btn--block" type="submit">${ICON.lock} Sign in</button>
+      <p class="login__alt"><button type="button" class="linkbtn" id="forgot">Forgot password?</button></p>`);
+    const err = $('.err', f);
+    err.textContent = message && message !== 'Signed out' ? message : '';
+    $('#forgot', f).onclick = () => showForgot(f.username.value);
     f.addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      const btn = $('button', f), err = $('.err', f), passcode = f.passcode.value;
-      if (!passcode) { err.textContent = 'Enter the passcode.'; return; }
+      const username = f.username.value.trim(), password = f.password.value;
+      if (!username || !password) { err.textContent = 'Enter your username and password.'; return; }
       err.textContent = '';
-      await busy(btn, async () => {
-        const res = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { err.textContent = data.error || 'Could not sign in.'; f.passcode.select(); return; }
-        signedIn = true;
-        shell();
-        route();
+      await busy($('button[type=submit]', f), async () => {
+        const { ok, data } = await post('/api/login', { username, password });
+        if (!ok) { err.textContent = data.error || 'Could not sign in.'; f.password.select(); return; }
+        if (data.mustChange) showChoose(); else enter();
       });
+    });
+  }
+
+  function showForgot(username = '') {
+    const f = authScreen(`<h1>Reset your password</h1><p>Enter your username and we will email a link to choose a new password.</p>
+      <label class="field"><span>Username</span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <button class="btn btn--primary btn--block" type="submit">${ICON.mail} Email me a reset link</button>
+      <p class="login__alt"><button type="button" class="linkbtn" id="back">Back to sign in</button></p>`);
+    const err = $('.err', f);
+    f.username.value = username;
+    $('#back', f).onclick = () => showLogin();
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!f.username.value.trim()) { err.textContent = 'Enter your username.'; return; }
+      err.textContent = '';
+      await busy($('button[type=submit]', f), async () => {
+        const { ok, data } = await post('/api/forgot', { username: f.username.value.trim() });
+        if (!ok) { err.textContent = data.error || 'Could not send the email.'; return; }
+        const done = authScreen(`<h1>Check your email</h1><p>We sent a link to <b>${e(data.sentTo || 'your email')}</b>. Open it within an hour to choose a new password. If it is not there in a few minutes, check the junk folder.</p>
+          <button class="btn btn--block" type="button" id="back">Back to sign in</button>`);
+        $('#back', done).onclick = () => showLogin();
+      });
+    });
+  }
+
+  /* New password: from an emailed reset link (token), or required after signing in with a password someone else set. */
+  function newPasswordForm({ title, intro, button, submit }) {
+    const f = authScreen(`<h1>${title}</h1><p>${intro}</p>
+      ${pwField('next', 'New password', 'new-password', 'At least 10 characters. A short phrase is easiest to remember.')}
+      ${pwField('again', 'Repeat new password', 'new-password')}
+      <button class="btn btn--primary btn--block" type="submit">${ICON.lock} ${button}</button>`);
+    const err = $('.err', f);
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (f.next.value.length < 10) { err.textContent = 'Use at least 10 characters.'; return; }
+      if (f.next.value !== f.again.value) { err.textContent = 'The two passwords do not match.'; return; }
+      err.textContent = '';
+      await busy($('button[type=submit]', f), () => submit(f.next.value, err));
+    });
+    return f;
+  }
+  function showReset(token) {
+    newPasswordForm({
+      title: 'Choose a new password', intro: 'Your username stays <b>Sean</b>. Setting a new password signs out every other device.', button: 'Save and sign in',
+      submit: async (password, err) => {
+        const { ok, data } = await post('/api/reset', { token, password });
+        if (ok) { toast('Password changed. You are signed in.'); return enter(); }
+        err.textContent = data.error || 'Could not change the password.';
+        if (data.expired) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'Email me a new link'; b.onclick = () => showForgot('Sean'); err.after(b); }
+      },
+    });
+  }
+  function showChoose() {
+    newPasswordForm({
+      title: 'Choose your own password', intro: 'You signed in with a temporary password. Choose your own to continue; the temporary one stops working.', button: 'Save and continue',
+      submit: async (next, err) => {
+        try { await api('password', { method: 'POST', body: { next } }); } catch (x) { err.textContent = x.message; return; }
+        toast('Password saved. Use it from now on.');
+        enter();
+      },
     });
   }
 
@@ -196,6 +279,8 @@
   let lastHash = location.hash;
   window.addEventListener('beforeunload', (ev) => { if (dirty) { ev.preventDefault(); ev.returnValue = dirty; } });
   window.addEventListener('hashchange', () => {
+    const rt = location.hash.match(/^#reset=([\w-]+)/);
+    if (rt) { dirty = null; history.replaceState(null, '', location.pathname); lastHash = ''; showReset(rt[1]); return; }
     if (dirty && !confirm(dirty + '\n\nLeave without saving?')) { history.replaceState(null, '', lastHash); return; }
     dirty = null;
     route();
@@ -382,7 +467,7 @@
   }
 
   async function postEditor(view, slug) {
-    const { post: loaded, topics } = slug ? await api('posts/' + encodeURIComponent(slug)) : { post: null, topics: (await api('posts')).topics };
+    const { post: loaded, topics, social } = slug ? await api('posts/' + encodeURIComponent(slug)) : { post: null, topics: (await api('posts')).topics, social: null };
     const post = loaded || { slug: '', title: '', date: new Date().toISOString().slice(0, 10), categories: [], excerpt: '', image: null, html: '', status: 'draft', seoTitle: '', seoDescription: '' };
     const isNew = !loaded;
     let slugTouched = !isNew;
@@ -420,6 +505,7 @@
           <div class="field"><span>Topics</span><div class="topics" id="topics">${allTopics.map((t) => `<label><input type="checkbox" value="${e(t)}" ${post.categories.includes(t) ? 'checked' : ''}>${e(t)}</label>`).join('')}</div></div>
           <label class="field" style="margin-bottom:0"><span>Summary <i class="count-hint"></i></span><textarea id="excerpt" rows="4" maxlength="400" placeholder="Shown in article lists. Leave empty to use the opening lines.">${e(post.excerpt)}</textarea></label>
         </div></section>
+        ${post.status === 'published' && social ? shareCard(post, social) : ''}
         <section class="card"><div class="card__h"><h2>Search listing</h2></div><div class="card__b">
           <label class="field"><span>Title <i class="count-hint"></i></span><input id="seo-title" maxlength="120" value="${e(post.seoTitle)}" placeholder="Same as the article title"></label>
           <label class="field"><span>Description <i class="count-hint"></i></span><textarea id="seo-desc" rows="3" maxlength="320" placeholder="Same as the summary">${e(post.seoDescription)}</textarea></label>
@@ -568,7 +654,51 @@
         busy(ev.currentTarget, async () => { await api('posts/' + encodeURIComponent(post.slug), { method: 'DELETE' }); dirty = null; toast('Article deleted.'); location.hash = '#/blog'; });
       };
     }
+    if (post.status === 'published' && social) wireShare(post, social);
     if (isNew) title.focus();
+  }
+
+  /* Share a published article: send it to the social posting tool, or open each network's share window. */
+  const articleUrl = (p) => 'https://polleywealth.com/blog/f/' + p.slug;
+  function shareCard(p, social) {
+    const text = `${p.title}\n\n${p.excerpt}\n\nRead more: ${articleUrl(p)}`;
+    return `<section class="card"><div class="card__h"><h2>Share on social media</h2></div><div class="card__b">
+      <label class="field"><span>Post</span><textarea id="social" rows="7" maxlength="3000" data-noedit>${e(text)}</textarea><small id="social-n"></small></label>
+      ${social.configured
+        ? `<div class="channels" title="Posts to the channels connected in your social posting tool">${CHANNELS.map((k) => logo(k, 18)).join('')}</div><button class="btn btn--gold" id="share-send" style="width:100%;justify-content:center">Send to social media</button><p class="muted" id="share-last" style="font-size:12.5px;margin-top:8px">${social.lastSent ? 'Last sent ' + ago(social.lastSent) + '.' : 'Not sent yet.'}${!p.image ? ' Instagram needs a cover image.' : /\.(jpe?g|png)$/i.test(p.image.src) ? '' : ' Instagram needs a JPG or PNG cover image.'}</p>`
+        : `<p class="muted" style="font-size:13px;margin-bottom:10px">To post to every channel with one click, add a social posting webhook in <a href="#/settings/integrations">Site settings → Integrations</a>. Or share it yourself:</p>`}
+      <div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap">
+        <a class="btn btn--sm" id="sh-li" target="_blank" rel="noopener">${logo('linkedin')} LinkedIn</a><a class="btn btn--sm" id="sh-fb" target="_blank" rel="noopener">${logo('facebook')} Facebook</a><a class="btn btn--sm" id="sh-x" target="_blank" rel="noopener">${logo('x', 14)} X</a><button class="btn btn--sm" id="sh-copy" type="button" title="Copy the post for Instagram or Google Business Profile">${logo('instagram')}${logo('google')} Copy text</button>
+      </div></div></section>`;
+  }
+  function wireShare(p, social) {
+    const box = $('#social'), n = $('#social-n');
+    const upd = () => {
+      const t = box.value.trim(), u = articleUrl(p);
+      // X counts every link as 23 characters.
+      const xLen = t.replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
+      n.textContent = `${t.length} characters${xLen > 280 ? ` · too long for X (${xLen} of 280), X gets the title and link instead` : ''}`;
+      const xText = xLen > 280 ? `${p.title} ${u}` : t;
+      $('#sh-li').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(t.includes(u) ? t : t + ' ' + u);
+      $('#sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u);
+      $('#sh-x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(xText.includes(u) ? xText : xText + ' ' + u);
+    };
+    box.addEventListener('input', (ev) => { ev.stopPropagation(); upd(); });
+    upd();
+    $('#sh-copy').onclick = async () => { try { await navigator.clipboard.writeText(box.value.trim()); toast('Copied. Paste it into Instagram, Google Business Profile or anywhere else.'); } catch { box.select(); toast('Press ⌘C to copy.'); } };
+    const send = $('#share-send');
+    if (send) send.onclick = async () => {
+      if (dirty) return toast('Update the article first, so the post links to the latest version.', true);
+      if (!box.value.trim()) return toast('Write the post first.', true);
+      const again = social.lastSent ? ' It was already sent ' + ago(social.lastSent) + ', so this posts it again.' : '';
+      if (!(await confirmBox('Send to social media?', 'Your social posting tool will post this to the channels connected to it.' + again, { ok: 'Send now' }))) return;
+      busy(send, async () => {
+        const r = await api('posts/' + encodeURIComponent(p.slug) + '/share', { method: 'POST', body: { text: box.value.trim() } });
+        social.lastSent = r.sentAt;
+        $('#share-last').textContent = 'Sent just now.';
+        toast('Sent to social media.');
+      });
+    };
   }
 
   function cleanPaste(html) {
@@ -696,11 +826,11 @@
   }
 
   /* ---------------- settings ---------------- */
-  const TABS = [['contact', 'Contact & hours'], ['footer', 'Footer'], ['documents', 'Documents'], ['banner', 'Announcement bar'], ['integrations', 'Analytics & alerts'], ['security', 'Security']];
+  const TABS = [['contact', 'Contact & hours'], ['footer', 'Footer'], ['documents', 'Documents'], ['banner', 'Announcement bar'], ['integrations', 'Integrations'], ['security', 'Security']];
   async function settings(view, parts) {
     const tab = TABS.some((t) => t[0] === parts[0]) ? parts[0] : 'contact';
     header('Site settings');
-    const { values: v, webhook, passcodeChanged } = await api('settings');
+    const { values: v, webhook, socialWebhook, username, recoveryEmail, emailReady } = await api('settings');
     const rows = (name, list, a, b, urlish) => `<div class="list-rows" data-rows="${name}">${list.map(([x, y]) => rowHtml(x, y, a, b)).join('')}</div><button class="btn btn--sm" type="button" data-add="${name}" data-a="${e(a)}" data-b="${e(b)}">${ICON.plus} Add</button>${urlish ? '' : ''}`;
     const rowHtml = (x, y, a, b) => `<div class="lr"><input class="input" value="${e(x)}" placeholder="${e(a)}" aria-label="${e(a)}"><input class="input" value="${e(y)}" placeholder="${e(b)}" aria-label="${e(b)}"><button class="btn btn--icon btn--ghost" type="button" data-rm title="Remove">${ICON.trash}</button></div>`;
     const readRows = (name) => $$(`[data-rows="${name}"] .lr`, view).map((r) => $$('input', r).map((i) => i.value.trim())).filter(([a, b]) => a || b);
@@ -720,16 +850,22 @@
         <div class="grid2"><label class="field"><span>Link label (optional)</span><input name="blabel" value="${e(B.label)}" placeholder="Register"></label><label class="field"><span>Link address</span><input name="bhref" value="${e(B.href)}" placeholder="/seminars-on-call"></label></div>
         <div class="field"><span>Preview</span><div class="banner-prev" id="bprev"></div></div>`,
       integrations: `<label class="field"><span>Google Analytics measurement ID</span><input name="analytics" value="${e(v.analytics)}" placeholder="G-XXXXXXXXXX"><small>Adds Google Analytics to every page. Leave empty for none.</small></label>
-        <label class="field"><span>New message webhook</span><input name="webhook" value="${e(webhook)}" placeholder="https://hooks.zapier.com/…"><small>Each new form message is also sent here as JSON, for an email, Slack or CRM alert through Zapier, Make or Slack workflows.</small></label>`,
-      security: `<form id="pass"><h3 style="font:400 22px var(--serif);margin-bottom:6px">Change passcode</h3><p class="muted" style="margin-bottom:18px">${passcodeChanged ? 'Changing it signs out every other device.' : 'The passcode is still the one set when the panel was installed. Changing it signs out every other device.'}</p>
-        <label class="field"><span>Current passcode</span><input type="password" name="current" autocomplete="current-password"></label>
-        <div class="grid2"><label class="field"><span>New passcode</span><input type="password" name="next" autocomplete="new-password" minlength="10"><small>At least 10 characters. A short phrase is easiest to remember.</small></label>
-        <label class="field"><span>Repeat new passcode</span><input type="password" name="again" autocomplete="new-password"></label></div>
-        <button class="btn btn--primary" type="submit">Change passcode</button></form>
-        <hr style="border:0;border-top:1px solid var(--line2);margin:32px 0">
-        <h3 style="font:400 22px var(--serif);margin-bottom:6px">Sign out everywhere</h3><p class="muted" style="margin-bottom:16px">Ends every session, including this one. Use it if a device was lost or someone else might know the passcode.</p>
+        <label class="field"><span>New message webhook</span><input name="webhook" value="${e(webhook)}" placeholder="https://hooks.zapier.com/…"><small>Each new form message is also sent here as JSON, for an email, Slack or CRM alert through Zapier, Make or Slack workflows.</small></label>
+        <label class="field"><span class="row" style="gap:10px">Social posting webhook <span class="channels channels--sm">${CHANNELS.map((k) => logo(k, 14)).join('')}</span></span><input name="social" value="${e(socialWebhook)}" placeholder="https://hooks.zapier.com/…"><small>Where <b>Send to social media</b> in an article sends the post, as JSON (text, link, title, summary, cover image). Connect it in Zapier or Make to LinkedIn, Facebook, X, Instagram and Google Business Profile. Tools that watch a feed can use <span class="mono">https://polleywealth.com/feed.xml</span> instead.</small></label>`,
+      security: `<h3 class="sec-h">Sign-in</h3><p class="muted" style="margin-bottom:18px">Your username is <b>${e(username)}</b>. It does not change.</p>
+        <hr class="sec-hr">
+        <form id="pass"><h3 class="sec-h">Change password</h3><p class="muted" style="margin-bottom:18px">Changing it signs out every other device.</p>
+        <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password"></label>
+        <div class="grid2"><label class="field"><span>New password</span><input type="password" name="next" autocomplete="new-password" minlength="10"><small>At least 10 characters. A short phrase is easiest to remember.</small></label>
+        <label class="field"><span>Repeat new password</span><input type="password" name="again" autocomplete="new-password"></label></div>
+        <button class="btn btn--primary" type="submit">Change password</button></form>
+        <hr class="sec-hr">
+        <form id="recovery"><h3 class="sec-h">Password reset email</h3><p class="muted" style="margin-bottom:18px">“Forgot password?” on the sign-in page sends a reset link here. ${emailReady ? '' : '<b>Email sending is not set up on this server, so reset links cannot be sent.</b>'}</p>
+        <div class="row" style="gap:10px;align-items:flex-end"><label class="field" style="flex:1;margin:0"><span>Email address</span><input type="email" name="email" value="${e(recoveryEmail)}" autocomplete="email"></label><button class="btn" type="submit">Save email</button></div></form>
+        <hr class="sec-hr">
+        <h3 class="sec-h">Sign out everywhere</h3><p class="muted" style="margin-bottom:16px">Ends every session, including this one. Use it if a device was lost or someone else might know the password.</p>
         <button class="btn btn--danger" id="everywhere">Sign out on every device</button>
-        <p class="muted" style="margin-top:28px;font-size:13px">Sessions last 12 hours. After 5 wrong passcodes, sign-in from that connection pauses for 15 minutes.</p>`,
+        <p class="muted" style="margin-top:28px;font-size:13px">Sessions last 12 hours. After 5 wrong passwords, sign-in from that connection pauses for 15 minutes. Reset links work once and expire after an hour.</p>`,
     }[tab];
     view.innerHTML = `<nav class="tabs">${TABS.map(([k, l]) => `<a href="#/settings/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</nav>
       <section class="card narrow">${tab === 'security' ? `<div class="card__b">${body}</div>` : `<form class="card__b" id="sf" novalidate>${body}<div class="row" style="margin-top:24px"><button class="btn btn--primary" type="submit">Save changes</button><span class="save-state" id="sstate"></span></div></form>`}</section>`;
@@ -761,7 +897,7 @@
       if (tab === 'footer') Object.assign(values, { blurb: f.blurb.value, legal: f.legal.value });
       if (tab === 'documents') values.docs = readRows('docs');
       if (tab === 'banner') values.banner = { on: f.on.checked, text: f.btext.value, label: f.blabel.value, href: f.bhref.value };
-      if (tab === 'integrations') { values.analytics = f.analytics.value; payload.webhook = f.webhook.value; }
+      if (tab === 'integrations') { values.analytics = f.analytics.value; payload.webhook = f.webhook.value; payload.socialWebhook = f.social.value; }
       busy($('button[type=submit]', sf), async () => { await api('settings', { method: 'PUT', body: payload }); dirty = null; $('#sstate').textContent = ''; toast('Saved. The website shows the change now.'); });
     });
     if (tab === 'security') {
@@ -769,13 +905,18 @@
       p.addEventListener('submit', (ev) => {
         ev.preventDefault();
         const pe = p.elements;
-        if (pe.next.value.length < 10) return toast('Use at least 10 characters for the new passcode.', true);
-        if (pe.next.value !== pe.again.value) return toast('The new passcodes do not match.', true);
-        busy($('button', p), async () => { await api('passcode', { method: 'POST', body: { current: pe.current.value, next: pe.next.value } }); p.reset(); toast('Passcode changed. Other devices are signed out.'); });
+        if (pe.next.value.length < 10) return toast('Use at least 10 characters for the new password.', true);
+        if (pe.next.value !== pe.again.value) return toast('The new passwords do not match.', true);
+        busy($('button', p), async () => { await api('password', { method: 'POST', body: { current: pe.current.value, next: pe.next.value } }); p.reset(); toast('Password changed. Other devices are signed out.'); });
+      });
+      const rf = $('#recovery');
+      rf.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        busy($('button', rf), async () => { const r = await api('recovery', { method: 'PUT', body: { email: rf.email.value } }); rf.email.value = r.email; toast('Saved. Reset links go to ' + r.email + '.'); });
       });
       $('#everywhere').onclick = async (ev) => {
         ev.preventDefault();
-        if (!(await confirmBox('Sign out on every device?', 'Every session ends, including this one. You will need the passcode to sign in again.', { ok: 'Sign out everywhere', danger: true }))) return;
+        if (!(await confirmBox('Sign out on every device?', 'Every session ends, including this one. You will need your password to sign in again.', { ok: 'Sign out everywhere', danger: true }))) return;
         busy(ev.target, async () => { await api('sessions', { method: 'DELETE' }); showLogin('Signed out on every device.'); });
       };
     }
@@ -815,7 +956,10 @@
   const VIEWS = { '': dashboard, pages, blog, inbox, media, settings, redirects, activity };
 
   /* ---------------- start ---------------- */
-  fetch('/api/session').then((r) => r.json()).then((s) => {
-    if (s.signedIn) { signedIn = true; shell(); route(); } else showLogin();
+  const reset = location.hash.match(/^#reset=([\w-]+)/);
+  if (reset) { history.replaceState(null, '', location.pathname); lastHash = ''; showReset(reset[1]); }
+  else fetch('/api/session').then((r) => r.json()).then((s) => {
+    if (s.signedIn && s.mustChange) showChoose();
+    else if (s.signedIn) enter(); else showLogin();
   }).catch(() => showLogin('Could not reach the server. Reload to try again.'));
 })();

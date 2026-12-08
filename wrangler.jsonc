@@ -19,6 +19,10 @@
   "d1_databases": [{ "binding": "DB", "database_name": "polley-cms", "database_id": "5c38c394-f3c3-4d08-9b65-542e6de8e31d", "migrations_dir": "migrations" }],
   // Files uploaded in the admin panel.
   "kv_namespaces": [{ "binding": "MEDIA", "id": "c23c3494ae844374a33428af604da724" }],
+  // Password reset emails, sent with Cloudflare Email Sending from the mail.polleywealth.com subdomain
+  // (its DNS records live under that subdomain; the Google Workspace mail records for polleywealth.com are untouched).
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "EMAIL_FROM": "no-reply@mail.polleywealth.com" },
   "observability": { "enabled": true }
-  // Secrets (set with `npx wrangler secret put`): ADMIN_PASSCODE, SESSION_SECRET.
+  // Secrets (set with `npx wrangler secret put`): ADMIN_PASSCODE (the password until one is set in the panel), SESSION_SECRET.
 }
