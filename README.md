@@ -8,10 +8,10 @@ Open https://admin.polleywealth.com and sign in with the username **Sean** and t
 
 - **Dashboard**: articles, unread messages, text changes, media, redirect visits, recent activity.
 - **Pages**: click any text on any page to change it, right on the page (headings, paragraphs, lists, buttons, menu and footer). Text in the header, menu, footer and announcement bar changes on every page. Each change can be reverted. Each page also has its own search title and description.
-- **Inside Wealth**: write, edit, publish and unpublish articles with a rich text editor (or HTML), cover images, topics, a summary and a search listing. Every save keeps an earlier version that can be restored. Renaming a published article's address adds a redirect from the old one. A published article has a **Share on social media** box: one click sends the post to the social posting webhook (Zapier, Make or Buffer, connected to LinkedIn, Facebook, X, Instagram and Google Business Profile), and there are LinkedIn, Facebook and X share buttons and Copy text for posting by hand.
-- **Inbox**: every message sent from the website's forms, with read, star, delete, reply by email and CSV export.
+- **Inside Wealth**: write, edit, publish and unpublish articles with a rich text editor (or HTML), cover images, topics, a summary and a search listing. Every save keeps an earlier version that can be restored. Renaming a published article's address adds a redirect from the old one. A published article has a **Share on social media** box: one click sends the post to the social posting webhook (Zapier, Make or Buffer, connected to LinkedIn, Facebook, X, Instagram and Google Business Profile), and there are LinkedIn, Facebook and X share buttons, plus step-by-step guides for Google Business Profile and Instagram (copy the text, download the cover as a JPG, copy the link, open the site), which have no share link.
+- **Inbox**: every message sent from the website's forms, with read, star, delete, reply and CSV export. Each new message is also emailed to the alert address (**Site settings → Integrations**, default sean.polley@polleywealth.com); replying to that email answers the visitor. **Reply in Gmail** opens a Gmail draft in Sean's account (mailto links do nothing without a mail app); **Mail app** and **Copy address** are there too.
 - **Media**: upload images and PDFs (up to 20 MB) for articles, cover images and documents.
-- **Site settings**: firm name, email, phone, booking link, address, hours, social links, footer text and disclosure, the Disclosure page's documents, the announcement bar, Google Analytics, a webhook for new-message alerts (Zapier, Make or Slack), and the social posting webhook.
+- **Site settings**: firm name, email, phone, booking link, address, hours, social links, footer text and disclosure, the Disclosure page's documents, the announcement bar, Google Analytics, the email address for new-message alerts, a webhook for new messages (Zapier, Make or Slack), and the social posting webhook.
 - **Redirects**: send old or short addresses to a page; each shows its visit count.
 - **Activity**: the latest 300 changes, sign-ins and messages.
 
@@ -47,10 +47,9 @@ Everything runs in Sean Polley's Cloudflare account:
 - Worker `polley-wealth-homepage`: `polleywealth.com/*` through a route (the zone's DNS records are unchanged) and `admin.polleywealth.com` as a Custom Domain.
 - D1 database `polley-cms` (binding `DB`) and a Workers KV namespace for uploads (binding `MEDIA`).
 - Secrets `ADMIN_PASSCODE` (the password only until one is set in the panel) and `SESSION_SECRET` (`npx wrangler secret put <name>`).
-- Cloudflare Email Sending on `mail.polleywealth.com` (binding `EMAIL`, sender `no-reply@mail.polleywealth.com`) for password reset emails. Its DNS records are all under the `mail` subdomain; the Google Workspace mail records for polleywealth.com are not touched.
+- Cloudflare Email Sending on `mail.polleywealth.com` (binding `EMAIL`, sender `no-reply@mail.polleywealth.com`) for password reset emails and new-message alerts. Its DNS records are all under the `mail` subdomain; the Google Workspace mail records for polleywealth.com are not touched.
 - `www.polleywealth.com` is served by a second, tiny Worker in `www-redirect/` that sends every request to the same path on `polleywealth.com` (301).
 
 ## Not yet done
 
-- Email alerts for new messages still go through the webhook setting. The `EMAIL` binding used for password resets could send them directly later.
 - Uploads are stored in Workers KV because R2 is not enabled on the account. KV is fine for images and PDFs up to 20 MB.

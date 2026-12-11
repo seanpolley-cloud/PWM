@@ -668,8 +668,52 @@
         ? `<div class="channels" title="Posts to the channels connected in your social posting tool">${CHANNELS.map((k) => logo(k, 18)).join('')}</div><button class="btn btn--gold" id="share-send" style="width:100%;justify-content:center">Send to social media</button><p class="muted" id="share-last" style="font-size:12.5px;margin-top:8px">${social.lastSent ? 'Last sent ' + ago(social.lastSent) + '.' : 'Not sent yet.'}${!p.image ? ' Instagram needs a cover image.' : /\.(jpe?g|png)$/i.test(p.image.src) ? '' : ' Instagram needs a JPG or PNG cover image.'}</p>`
         : `<p class="muted" style="font-size:13px;margin-bottom:10px">To post to every channel with one click, add a social posting webhook in <a href="#/settings/integrations">Site settings → Integrations</a>. Or share it yourself:</p>`}
       <div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap">
-        <a class="btn btn--sm" id="sh-li" target="_blank" rel="noopener">${logo('linkedin')} LinkedIn</a><a class="btn btn--sm" id="sh-fb" target="_blank" rel="noopener">${logo('facebook')} Facebook</a><a class="btn btn--sm" id="sh-x" target="_blank" rel="noopener">${logo('x', 14)} X</a><button class="btn btn--sm" id="sh-copy" type="button" title="Copy the post for Instagram or Google Business Profile">${logo('instagram')}${logo('google')} Copy text</button>
+        <a class="btn btn--sm" id="sh-li" target="_blank" rel="noopener">${logo('linkedin')} LinkedIn</a><a class="btn btn--sm" id="sh-fb" target="_blank" rel="noopener">${logo('facebook')} Facebook</a><a class="btn btn--sm" id="sh-x" target="_blank" rel="noopener">${logo('x', 14)} X</a><button class="btn btn--sm" id="sh-gb" type="button">${logo('google')} Google Business</button><button class="btn btn--sm" id="sh-ig" type="button">${logo('instagram')} Instagram</button>
       </div></div></section>`;
+  }
+  /* Google Business Profile and Instagram have no share link: copy the text, download the cover as a JPG
+     (both refuse WebP), then post it there. */
+  async function copyText(t, done) { try { await navigator.clipboard.writeText(t); toast(done); } catch { prompt('Copy this:', t); } }
+  async function coverJpg(p) {
+    const img = new Image();
+    img.src = p.image.src;
+    await img.decode();
+    const scale = Math.min(1, 2048 / img.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = p.slug + '.jpg';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function postGuide(p, text, kind) {
+    const url = articleUrl(p);
+    const google = kind === 'google';
+    // Google shows the link as a "Learn more" button and Instagram captions cannot hold links, so the text leaves it out.
+    let body = text.split('\n').filter((l) => !l.includes(url)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (google) body = body.slice(0, 1500);
+    else body += '\n\nRead the full article at polleywealth.com (link in bio).';
+    const step = (n, html) => `<li class="guide__s"><span class="guide__n">${n}</span><div>${html}</div></li>`;
+    const d = dialog(`<div class="dlg__h"><h2>${google ? `${logo('google', 20)} Post to Google Business Profile` : `${logo('instagram', 20)} Post to Instagram`}</h2></div>
+      <div class="dlg__b"><ol class="guide">
+        ${step(1, `<b>Copy the post text</b><p class="muted">${google ? 'Up to 1,500 characters. The article link goes on the post’s button instead.' : 'Instagram captions cannot hold links, so it points readers to the link in your bio.'}</p><button class="btn btn--sm" data-a="text">${ICON.copy} Copy text</button>`)}
+        ${step(2, p.image ? `<b>Download the photo</b><p class="muted">Saved as a JPG, which ${google ? 'Google' : 'Instagram'} accepts.</p><button class="btn btn--sm" data-a="photo">${ICON.download} Download photo</button>` : `<b>Add a photo</b><p class="muted">This article has no cover image. ${google ? 'Posts with a photo get more attention.' : 'Instagram needs one: add a cover image to the article first.'}</p>`)}
+        ${google ? step(3, `<b>Copy the article link</b><p class="muted">For the post’s <b>Learn more</b> button.</p><button class="btn btn--sm" data-a="link">${ICON.link} Copy link</button>`) : ''}
+        ${step(google ? 4 : 3, google
+          ? `<b>Post it on Google</b><p class="muted">Open your profile, click <b>Add update</b>, paste the text, add the photo, choose the <b>Learn more</b> button and paste the link, then click <b>Post</b>.</p><a class="btn btn--sm btn--primary" href="https://business.google.com/locations" target="_blank" rel="noopener">${ICON.ext} Open Google Business Profile</a>`
+          : `<b>Post it on Instagram</b><p class="muted">Click <b>Create</b>, add the photo, paste the caption and share.</p><a class="btn btn--sm btn--primary" href="https://www.instagram.com/" target="_blank" rel="noopener">${ICON.ext} Open Instagram</a>`)}
+      </ol></div><div class="dlg__f"><button class="btn" value="close">Done</button></div>`);
+    d.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.value === 'close') return d.close();
+      if (b.dataset.a === 'text') copyText(body, 'Post text copied.');
+      if (b.dataset.a === 'link') copyText(url, 'Article link copied.');
+      if (b.dataset.a === 'photo') busy(b, async () => { try { await coverJpg(p); toast('Photo downloaded.'); } catch { throw new Error('The photo could not be converted. Download it from the Media page instead.'); } });
+    });
   }
   function wireShare(p, social) {
     const box = $('#social'), n = $('#social-n');
@@ -685,7 +729,8 @@
     };
     box.addEventListener('input', (ev) => { ev.stopPropagation(); upd(); });
     upd();
-    $('#sh-copy').onclick = async () => { try { await navigator.clipboard.writeText(box.value.trim()); toast('Copied. Paste it into Instagram, Google Business Profile or anywhere else.'); } catch { box.select(); toast('Press ⌘C to copy.'); } };
+    $('#sh-gb').onclick = () => postGuide(p, box.value.trim(), 'google');
+    $('#sh-ig').onclick = () => postGuide(p, box.value.trim(), 'instagram');
     const send = $('#share-send');
     if (send) send.onclick = async () => {
       if (dirty) return toast('Update the article first, so the post links to the latest version.', true);
@@ -787,7 +832,7 @@
   /* ---------------- inbox ---------------- */
   async function inbox(view, parts) {
     header('Inbox', `<a class="btn" href="/api/admin/submissions/export">${ICON.download} Export CSV</a>`);
-    const { submissions } = await api('submissions');
+    const { submissions, replyFrom } = await api('submissions');
     let filter = 'all', current = parts[0] ? Number(parts[0]) : null;
     view.innerHTML = `<div class="toolbar"><div class="seg" role="group"><button data-f="all" class="on">All</button><button data-f="unread">Unread</button><button data-f="starred">Starred</button></div>
       <label class="search">${ICON.search}<input class="input" type="search" placeholder="Search messages" aria-label="Search messages"></label></div>
@@ -800,6 +845,15 @@
       $('#list').innerHTML = rows.length ? rows.map((m) => `<button class="msg ${m.read ? '' : 'unread'} ${m.id === current ? 'on' : ''}" data-id="${m.id}"><b>${m.starred ? ICON.starOn.replace('<svg', '<svg style="width:14px;height:14px"') : ''}${e(m.name || m.email || 'A visitor')}<time>${ago(m.created_at)}</time></b><span>${e(m.form)}</span><span>${e(preview(m))}</span></button>`).join('')
         : '<div class="empty"><b>Nothing here</b>Messages from the website’s forms arrive in this inbox.</div>';
     };
+    /* Sean uses Gmail on the web, where mailto: links do nothing; replies open a Gmail draft in his account. */
+    const SUBJECT = 'Re: your message to Polley Wealth Management';
+    const replyBody = (m) => {
+      const first = String(m.name || '').trim().split(/\s+/)[0];
+      const quoted = m.data.filter(([k]) => !/^(name|email|phone)/i.test(k)).map(([k, v]) => `> ${k}: ${String(v).replace(/\n/g, '\n> ')}`).join('\n');
+      return `${first ? `Hi ${first},` : 'Hello,'}\n\n\n\n---\nYour message on polleywealth.com, ${fullTime(m.created_at)}:\n${quoted}`;
+    };
+    const gmailLink = (m) => 'https://mail.google.com/mail/?' + new URLSearchParams({ ...(replyFrom ? { authuser: replyFrom } : {}), view: 'cm', fs: '1', to: m.email, su: SUBJECT, body: replyBody(m) });
+    const mailtoLink = (m) => `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(replyBody(m))}`;
     const drawRead = async () => {
       const m = submissions.find((x) => x.id === current);
       if (!m) { $('#read').innerHTML = `<div class="empty" style="padding-top:120px"><b>${submissions.length ? 'Select a message' : 'No messages yet'}</b>${submissions.length ? '' : 'When a visitor sends a form on the website, it appears here.'}</div>`; return; }
@@ -808,8 +862,11 @@
           <button class="btn btn--sm" id="unread-btn">Mark unread</button>
           <button class="btn btn--sm btn--danger btn--icon" id="del" title="Delete">${ICON.trash}</button></div>
         <h2>${e(m.name || m.email || 'A visitor')}</h2><p class="muted">${fullTime(m.created_at)}${m.page ? ` · sent from <a href="${SITE_ORIGIN}${e(m.page)}" target="_blank" rel="noopener">${e(m.page)}</a>` : ''}</p>
-        <dl>${m.data.map(([k, v]) => `<dt>${e(k)}</dt><dd>${/email/i.test(k) ? `<a href="mailto:${e(v)}">${e(v)}</a>` : /phone/i.test(k) ? `<a href="tel:${e(v.replace(/[^\d+]/g, ''))}">${e(v)}</a>` : e(v)}</dd>`).join('')}</dl>
-        ${m.email ? `<a class="btn btn--primary" href="mailto:${e(m.email)}?subject=${encodeURIComponent('Re: your message to Polley Wealth Management')}">${ICON.mail} Reply by email</a>` : ''}`;
+        <dl>${m.data.map(([k, v]) => `<dt>${e(k)}</dt><dd>${/email/i.test(k) && m.email && v.trim() === m.email ? `<a href="${e(gmailLink(m))}" target="_blank" rel="noopener">${e(v)}</a>` : /phone/i.test(k) ? `<a href="tel:${e(v.replace(/[^\d+]/g, ''))}">${e(v)}</a>` : e(v)}</dd>`).join('')}</dl>
+        ${m.email ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn btn--primary" href="${e(gmailLink(m))}" target="_blank" rel="noopener">${ICON.mail} Reply in Gmail</a><a class="btn" href="${e(mailtoLink(m))}">Mail app</a><button class="btn" type="button" id="copy-email">${ICON.copy} Copy address</button></div>
+          <p class="muted" style="font-size:12.5px;margin-top:10px">Opens a reply to ${e(m.email)} in Gmail${replyFrom ? `, signed in as ${e(replyFrom)}` : ''}.</p>` : ''}`;
+      const ce = $('#copy-email');
+      if (ce) ce.onclick = async () => { try { await navigator.clipboard.writeText(m.email); toast('Copied ' + m.email); } catch { toast(m.email); } };
       $('#star').onclick = async () => { m.starred = m.starred ? 0 : 1; await api('submissions/' + m.id, { method: 'PUT', body: { starred: !!m.starred } }).catch(fail); drawList(); drawRead(); };
       $('#unread-btn').onclick = async () => { m.read = 0; await api('submissions/' + m.id, { method: 'PUT', body: { read: false } }).catch(fail); current = null; history.replaceState(null, '', '#/inbox'); lastHash = location.hash; drawList(); drawRead(); refreshUnread(); };
       $('#del').onclick = async () => {
@@ -830,7 +887,7 @@
   async function settings(view, parts) {
     const tab = TABS.some((t) => t[0] === parts[0]) ? parts[0] : 'contact';
     header('Site settings');
-    const { values: v, webhook, socialWebhook, username, recoveryEmail, emailReady } = await api('settings');
+    const { values: v, webhook, socialWebhook, notifyEmail, username, recoveryEmail, emailReady } = await api('settings');
     const rows = (name, list, a, b, urlish) => `<div class="list-rows" data-rows="${name}">${list.map(([x, y]) => rowHtml(x, y, a, b)).join('')}</div><button class="btn btn--sm" type="button" data-add="${name}" data-a="${e(a)}" data-b="${e(b)}">${ICON.plus} Add</button>${urlish ? '' : ''}`;
     const rowHtml = (x, y, a, b) => `<div class="lr"><input class="input" value="${e(x)}" placeholder="${e(a)}" aria-label="${e(a)}"><input class="input" value="${e(y)}" placeholder="${e(b)}" aria-label="${e(b)}"><button class="btn btn--icon btn--ghost" type="button" data-rm title="Remove">${ICON.trash}</button></div>`;
     const readRows = (name) => $$(`[data-rows="${name}"] .lr`, view).map((r) => $$('input', r).map((i) => i.value.trim())).filter(([a, b]) => a || b);
@@ -850,7 +907,8 @@
         <div class="grid2"><label class="field"><span>Link label (optional)</span><input name="blabel" value="${e(B.label)}" placeholder="Register"></label><label class="field"><span>Link address</span><input name="bhref" value="${e(B.href)}" placeholder="/seminars-on-call"></label></div>
         <div class="field"><span>Preview</span><div class="banner-prev" id="bprev"></div></div>`,
       integrations: `<label class="field"><span>Google Analytics measurement ID</span><input name="analytics" value="${e(v.analytics)}" placeholder="G-XXXXXXXXXX"><small>Adds Google Analytics to every page. Leave empty for none.</small></label>
-        <label class="field"><span>New message webhook</span><input name="webhook" value="${e(webhook)}" placeholder="https://hooks.zapier.com/…"><small>Each new form message is also sent here as JSON, for an email, Slack or CRM alert through Zapier, Make or Slack workflows.</small></label>
+        <label class="field"><span>Email new messages to</span><input name="notify" type="email" value="${e(notifyEmail)}" placeholder="name@polleywealth.com"><small>Every message sent from the website's forms is emailed here as soon as it arrives. Reply to that email to answer the visitor. Leave empty to turn alerts off.${emailReady ? '' : ' <b>Email sending is not set up on this server.</b>'}</small></label>
+        <label class="field"><span>New message webhook</span><input name="webhook" value="${e(webhook)}" placeholder="https://hooks.zapier.com/…"><small>Optional. Each new form message is also sent here as JSON, for a Slack or CRM alert through Zapier, Make or Slack workflows.</small></label>
         <label class="field"><span class="row" style="gap:10px">Social posting webhook <span class="channels channels--sm">${CHANNELS.map((k) => logo(k, 14)).join('')}</span></span><input name="social" value="${e(socialWebhook)}" placeholder="https://hooks.zapier.com/…"><small>Where <b>Send to social media</b> in an article sends the post, as JSON (text, link, title, summary, cover image). Connect it in Zapier or Make to LinkedIn, Facebook, X, Instagram and Google Business Profile. Tools that watch a feed can use <span class="mono">https://polleywealth.com/feed.xml</span> instead.</small></label>`,
       security: `<h3 class="sec-h">Sign-in</h3><p class="muted" style="margin-bottom:18px">Your username is <b>${e(username)}</b>. It does not change.</p>
         <hr class="sec-hr">
@@ -897,7 +955,7 @@
       if (tab === 'footer') Object.assign(values, { blurb: f.blurb.value, legal: f.legal.value });
       if (tab === 'documents') values.docs = readRows('docs');
       if (tab === 'banner') values.banner = { on: f.on.checked, text: f.btext.value, label: f.blabel.value, href: f.bhref.value };
-      if (tab === 'integrations') { values.analytics = f.analytics.value; payload.webhook = f.webhook.value; payload.socialWebhook = f.social.value; }
+      if (tab === 'integrations') { values.analytics = f.analytics.value; payload.notifyEmail = f.notify.value.trim(); payload.webhook = f.webhook.value; payload.socialWebhook = f.social.value; }
       busy($('button[type=submit]', sf), async () => { await api('settings', { method: 'PUT', body: payload }); dirty = null; $('#sstate').textContent = ''; toast('Saved. The website shows the change now.'); });
     });
     if (tab === 'security') {

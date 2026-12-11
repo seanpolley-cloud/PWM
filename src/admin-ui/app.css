@@ -285,3 +285,10 @@ dialog::backdrop{background:rgba(14,14,14,.45);backdrop-filter:blur(2px)}
 .login__form .err+.linkbtn{margin-top:8px}
 .sec-h{font:400 22px var(--serif);margin-bottom:6px}
 .sec-hr{border:0;border-top:1px solid var(--line2);margin:32px 0}
+/* Posting guide (Google Business Profile, Instagram) */
+.dlg__h h2 .logo{display:inline-block;vertical-align:-3px;margin-right:6px}
+.guide{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.guide__s{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.guide__n{width:26px;height:26px;border-radius:50%;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:600;font-size:13px}
+.guide__s>div>b:first-child{display:block;margin-bottom:2px}
+.guide__s p{font-size:13px;margin:0 0 8px}

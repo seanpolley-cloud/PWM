@@ -8,6 +8,7 @@ import { DEFAULTS, applySettings, SITE } from '../site.mjs';
 import { PAGES } from '../pages/index.mjs';
 import { TOPICS, CONTENT } from '../blog.mjs';
 import { renderSite } from './render.mjs';
+import { alertEmail } from './forms.mjs';
 import { getSettings, setSetting, log, toPost, LIST_COLS } from './db.mjs';
 import { sanitize, safeUrl, textOf } from './html.mjs';
 import { hasSession, login, logoutCookie, changePassword, signOutEverywhere, forgotPassword, resetPassword, recoveryEmail, USERNAME } from './auth.mjs';
@@ -229,7 +230,7 @@ async function api(req, env, settings, parts, url) {
     if (M === 'GET') {
       const values = {};
       for (const k of Object.keys(DEFAULTS)) if (k !== 'origin') values[k] = settings[k] ?? DEFAULTS[k];
-      return json({ values, defaults: DEFAULTS, webhook: settings.webhook || '', socialWebhook: settings.social_webhook || '', username: USERNAME, recoveryEmail: recoveryEmail(settings), emailReady: !!env.EMAIL });
+      return json({ values, defaults: DEFAULTS, webhook: settings.webhook || '', socialWebhook: settings.social_webhook || '', notifyEmail: alertEmail(settings), username: USERNAME, recoveryEmail: recoveryEmail(settings), emailReady: !!env.EMAIL });
     }
     if (M === 'PUT') {
       const b = await body(req);
@@ -240,12 +241,17 @@ async function api(req, env, settings, parts, url) {
         if (w && !/^https:\/\/[^\s]+$/.test(w)) fail('The webhook address must start with https://');
         await setSetting(env, 'webhook', w);
       }
+      if ('notifyEmail' in b) {
+        const m = str(b.notifyEmail, 200, 'The alert email').toLowerCase();
+        if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) fail('Enter a valid email address for new-message alerts, or leave it empty to turn them off.');
+        await setSetting(env, 'notify_email', m);
+      }
       if ('socialWebhook' in b) {
         const w = str(b.socialWebhook, 500, 'The social posting address');
         if (w && !/^https:\/\/[^\s]+$/.test(w)) fail('The social posting address must start with https://');
         await setSetting(env, 'social_webhook', w);
       }
-      await log(env, 'settings', `Updated ${Object.keys(clean).concat('webhook' in b ? ['notifications'] : [], 'socialWebhook' in b ? ['social posting'] : []).join(', ')}`);
+      await log(env, 'settings', `Updated ${Object.keys(clean).concat('webhook' in b || 'notifyEmail' in b ? ['notifications'] : [], 'socialWebhook' in b ? ['social posting'] : []).join(', ')}`);
       return json({ ok: true });
     }
   }
@@ -298,7 +304,7 @@ async function api(req, env, settings, parts, url) {
     }
     if (M === 'GET') {
       const rows = (await db.prepare('SELECT * FROM submissions ORDER BY id DESC LIMIT 1000').all()).results;
-      return json({ submissions: rows.map((r) => ({ ...r, data: JSON.parse(r.data) })) });
+      return json({ submissions: rows.map((r) => ({ ...r, data: JSON.parse(r.data) })), replyFrom: alertEmail(settings) || recoveryEmail(settings) });
     }
     if (M === 'PUT' && id) {
       const b = await body(req);
