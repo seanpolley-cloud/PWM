@@ -50,6 +50,15 @@ if (!swapped.includes('CHANGED TEXT')) errors.push('override did not apply');
 const partial = applyOverrides('<body><p>Contact</p><p>Contact us today</p><a title="Contact">x</a></body>', [{ original: 'Contact', replacement: 'Reach us' }]);
 if (partial !== '<body><p>Reach us</p><p>Contact us today</p><a title="Contact">x</a></body>') errors.push('override matched part of other text: ' + partial);
 if (sanitize('<p onclick="x()">Hi <script>alert(1)</script><a href="javascript:alert(1)">x</a><em>ok</em></p>', 'rich') !== '<p>Hi <a>x</a><em>ok</em></p>') errors.push('sanitize: ' + sanitize('<p onclick="x()">Hi <script>alert(1)</script><a href="javascript:alert(1)">x</a><em>ok</em></p>', 'rich'));
+{
+  // Videos: only the site's own uploads, always with controls, never autoplay or outside sources.
+  const cases = [
+    ['<video src="/media/a-b.mp4" poster="/media/a-b.mp4.poster.jpg" autoplay onerror="x()"></video>', '<video src="/media/a-b.mp4" poster="/media/a-b.mp4.poster.jpg" controls preload="metadata" playsinline></video>'],
+    ['<video src="https://evil.example/x.mp4"><source src="x"></video><p>ok</p>', '<p>ok</p>'],
+    ['<video src="/media/a.mp4" poster="https://evil.example/p.jpg"></video>', '<video src="/media/a.mp4" controls preload="metadata" playsinline></video>'],
+  ];
+  for (const [input, want] of cases) { const got = sanitize(input, 'rich'); if (got !== want) errors.push('sanitize video: ' + got); }
+}
 
 console.log(`${Object.keys(PAGES).length} pages, ${fallbackState({}).posts.length} articles rendered; ${originals.length} editable texts on the homepage (${globals.length} in header/footer)`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

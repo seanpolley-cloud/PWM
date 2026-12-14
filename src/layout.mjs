@@ -2,7 +2,7 @@ import { socialKey, socialSvg } from './social-icons.mjs';
 import { SITE, NAV, FOOT } from './site.mjs';
 import { cta } from './ui.mjs';
 
-export const V = '12';
+export const V = '13';
 
 const logo = (cls = '') => `<span class="logo ${cls}"><img class="logo__d" src="/img/logo-dark.webp" alt="" width="803" height="225"><img class="logo__l" src="/img/logo-light.webp" alt="" width="803" height="225"></span>`;
 

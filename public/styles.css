@@ -471,6 +471,7 @@ body.menu-open .nav{color:var(--paper);background:none;box-shadow:none;backdrop-
 .prose ol>li::before{content:counter(n,decimal-leading-zero);position:absolute;left:0;top:.1em;font:italic 400 16px var(--serif);color:var(--gold)}
 .prose figure{margin:14px 0}
 .prose figure img{width:100%;height:auto;filter:saturate(.85)}
+.prose figure video{display:block;width:100%;height:auto;background:#111}
 .prose figcaption{font-size:13.5px;color:var(--mut);margin-top:10px}
 .prose hr{border:0;height:1px;background:var(--line);margin:18px 0}
 .prose blockquote{font:italic 400 clamp(22px,2.2vw,28px)/1.4 var(--serif);color:var(--ink);padding-left:24px;border-left:1px solid var(--gold)}

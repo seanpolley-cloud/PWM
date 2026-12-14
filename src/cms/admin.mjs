@@ -9,6 +9,7 @@ import { PAGES } from '../pages/index.mjs';
 import { TOPICS, CONTENT } from '../blog.mjs';
 import { renderSite } from './render.mjs';
 import { alertEmail } from './forms.mjs';
+import { videoApi, deleteVideoParts, MAX_VIDEO } from './video.mjs';
 import { getSettings, setSetting, log, toPost, LIST_COLS } from './db.mjs';
 import { sanitize, safeUrl, textOf } from './html.mjs';
 import { hasSession, login, logoutCookie, changePassword, signOutEverywhere, forgotPassword, resetPassword, recoveryEmail, USERNAME } from './auth.mjs';
@@ -24,7 +25,7 @@ const SECURITY = {
   'referrer-policy': 'no-referrer',
   'cache-control': 'no-store',
 };
-const CSP = "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'";
+const CSP = "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...SECURITY, ...extra } });
 const text = (body, type) => new Response(body, { headers: { 'content-type': type, ...SECURITY, 'content-security-policy': CSP, 'x-frame-options': 'DENY' } });
@@ -258,16 +259,20 @@ async function api(req, env, settings, parts, url) {
 
   /* ---------- media library (Workers KV) ---------- */
   if (area === 'media') {
+    if (id === 'video') {
+      const [status, out] = await videoApi(env, req, parts, { slugify, log });
+      return json(out, status);
+    }
     if (M === 'GET') {
       const out = [];
       let cursor;
       do {
         const page = await env.MEDIA.list({ prefix: 'm/', cursor, limit: 1000 });
-        for (const k of page.keys) out.push({ key: k.name, url: '/media/' + k.name.slice(2), ...(k.metadata || {}) });
+        for (const k of page.keys) if (!(k.metadata && k.metadata.hidden)) out.push({ key: k.name, url: '/media/' + k.name.slice(2), ...(k.metadata || {}), ...(k.metadata && k.metadata.chunks ? { video: true } : {}) });
         cursor = page.list_complete ? null : page.cursor;
       } while (cursor);
       out.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-      return json({ media: out });
+      return json({ media: out, used: out.reduce((n, m) => n + (Number(m.size) || 0), 0), maxVideo: MAX_VIDEO });
     }
     if (M === 'POST') {
       const form = await req.formData();
@@ -287,6 +292,8 @@ async function api(req, env, settings, parts, url) {
     if (M === 'DELETE' && id) {
       const key = parts.slice(1).join('/');
       if (!key.startsWith('m/')) fail('Unknown file.');
+      const { metadata } = await env.MEDIA.getWithMetadata(key);
+      if (metadata && metadata.chunks) await deleteVideoParts(env, key.slice(2), metadata.chunks);
       await env.MEDIA.delete(key);
       await log(env, 'media', `Deleted ${key.slice(2)}`);
       return json({ ok: true });

@@ -10,6 +10,8 @@ const INLINE = { a: ['href', 'target', 'rel'], em: [], strong: [], b: [], i: [],
 const RICH = {
   ...INLINE, p: [], h2: [], h3: [], h4: [], ul: [], ol: [], li: [], blockquote: [], hr: [],
   figure: [], figcaption: [], img: ['src', 'alt', 'width', 'height', 'loading'],
+  // Videos uploaded in the admin panel (/media/...). Player attributes are fixed below.
+  video: ['src', 'poster', 'width', 'height'],
   table: [], thead: [], tbody: [], tr: [], th: [], td: [],
 };
 const URL_ATTRS = new Set(['href', 'src']);
@@ -62,6 +64,11 @@ export function sanitize(html, mode = 'inline') {
       a += ` ${name}="${escAttr(v)}"`;
     }
     if (tag === 'a' && /target="_blank"/.test(a) && !/rel=/.test(a)) a += ' rel="noopener"';
+    if (tag === 'video') {
+      // Only the site's own uploads play, always with controls and without autoplay.
+      if (!/ src="\/media\/[^"]+"/.test(a)) { skip = 'video'; continue; }
+      a = a.replace(/ poster="(?!\/media\/)[^"]*"/, '') + ' controls preload="metadata" playsinline';
+    }
     out += `<${tag}${a}>`;
   }
   if (!skip) out += src.slice(last).replace(/</g, '&lt;').replace(/>/g, '&gt;');

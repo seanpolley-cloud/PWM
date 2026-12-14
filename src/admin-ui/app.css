@@ -292,3 +292,14 @@ dialog::backdrop{background:rgba(14,14,14,.45);backdrop-filter:blur(2px)}
 .guide__n{width:26px;height:26px;border-radius:50%;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:600;font-size:13px}
 .guide__s>div>b:first-child{display:block;margin-bottom:2px}
 .guide__s p{font-size:13px;margin:0 0 8px}
+/* Videos: upload progress, library thumbnails, the editor */
+.upbar{position:fixed;right:20px;bottom:20px;z-index:200;width:min(340px,calc(100vw - 40px));background:var(--card);border-radius:var(--r);box-shadow:var(--shadow),0 0 0 1px var(--line2);padding:14px 16px;display:grid;gap:4px}
+.upbar b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upbar span,.upbar small{font-size:12.5px;color:var(--mut)}
+.upbar__track{height:6px;border-radius:3px;background:var(--stone);overflow:hidden;margin:4px 0}
+.upbar__fill{height:100%;width:0;background:var(--gold-d);transition:width .3s}
+.mitem__img--video{position:relative;background-color:#1d1d1d}
+.mitem__img--video .play{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.mitem__img--video .play::after{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.mitem__img--video i{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font:600 11px var(--sans);font-style:normal;padding:2px 6px;border-radius:4px}
+.rte__doc video{display:block;max-width:100%;height:auto;border-radius:4px;background:#111}
