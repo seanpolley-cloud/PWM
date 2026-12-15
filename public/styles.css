@@ -472,6 +472,12 @@ body.menu-open .nav{color:var(--paper);background:none;box-shadow:none;backdrop-
 .prose figure{margin:14px 0}
 .prose figure img{width:100%;height:auto;filter:saturate(.85)}
 .prose figure video{display:block;width:100%;height:auto;background:#111}
+.sec.page-video{padding-top:clamp(56px,7vw,110px);padding-bottom:clamp(56px,7vw,110px)}
+.page-video .wrap{max-width:1080px}
+.page-video h2{margin:0 0 clamp(22px,3vw,36px)}
+.page-video figure{margin:0}
+.page-video video{display:block;width:100%;height:auto;background:#111}
+.page-video figcaption{font-size:14px;line-height:1.5;color:var(--mut);margin-top:12px}
 .prose figcaption{font-size:13.5px;color:var(--mut);margin-top:10px}
 .prose hr{border:0;height:1px;background:var(--line);margin:18px 0}
 .prose blockquote{font:italic 400 clamp(22px,2.2vw,28px)/1.4 var(--serif);color:var(--ink);padding-left:24px;border-left:1px solid var(--gold)}

@@ -395,6 +395,9 @@
           <div id="serp"></div>
           <div class="row" style="margin-top:12px"><button class="btn btn--sm btn--primary" type="submit">Save search listing</button><small class="muted">Empty fields use the page’s default.</small></div>
         </form>
+        <h3>Videos on this page</h3>
+        <div id="pv" class="pv-list"></div>
+        <div class="row" style="margin-top:10px"><button class="btn btn--sm" type="button" id="pv-add">${ICON.video} Add a video</button><span class="grow"></span><button class="btn btn--sm btn--primary" type="button" id="pv-save" hidden>Save videos</button></div>
         <h3>Text changes <span id="nchanges"></span></h3>
         <ul class="changes" id="changes"></ul>
       </aside></div>`;
@@ -408,6 +411,74 @@
     const upd = () => { $('#serp').innerHTML = serp(seo.title.value || page.title, 'polleywealth.com' + (path === '/' ? '' : path), seo.description.value || page.description); };
     counter(seo.title, 60); counter(seo.description, 160); seoForm.addEventListener('input', upd); upd();
     seoForm.addEventListener('submit', (ev) => { ev.preventDefault(); busy($('button', seoForm), async () => { await api('page-meta', { method: 'PUT', body: { path, title: seo.title.value, description: seo.description.value } }); toast('Search listing saved.'); }); });
+
+    /* Videos placed between the page's sections. */
+    let videos = (await api('page-videos?page=' + encodeURIComponent(path))).videos, labels = [], scrollToVideo = -1;
+    const readSections = () => {
+      try {
+        labels = [...iframe.contentDocument.querySelectorAll('main > section:not([data-pwm-video])')].map((sec, i) => {
+          const h = sec.querySelector('.eyebrow, h1, h2') || sec.querySelector('h3, blockquote, p');
+          const t = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+          return `${i + 1}. ${t.length > 48 ? t.slice(0, 46) + '…' : t || 'Section'}`;
+        });
+      } catch { labels = []; }
+    };
+    const drawVideos = () => {
+      const n = Math.max(labels.length, ...videos.map((v) => v.after + 1), 1);
+      const opts = (sel) => Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${e(labels[i] || `Section ${i + 1}`)}</option>`).join('');
+      $('#pv').innerHTML = videos.length ? videos.map((v, i) => `<div class="pv" data-i="${i}">
+          <div class="pv__top">${v.poster ? `<img src="${e(v.poster)}" alt="">` : '<span class="pv__ph"></span>'}<span class="grow"><b>${e(v.heading || 'Video ' + (i + 1))}</b><small class="muted mono">${e(v.src.split('/').pop())}</small></span>
+            <button class="btn btn--sm btn--ghost" type="button" data-show="${i}">Show</button><button class="btn btn--sm btn--ghost" type="button" data-remove="${i}">Remove</button></div>
+          <label class="field"><span>Place it after</span><select class="input" name="after">${opts(v.after)}</select></label>
+          <label class="field"><span>Heading (optional)</span><input class="input" name="heading" maxlength="120" value="${e(v.heading)}"></label>
+          <label class="field"><span>Caption (optional)</span><textarea class="input" name="caption" maxlength="300" rows="2">${e(v.caption)}</textarea></label>
+        </div>`).join('') : '<p class="muted" style="margin:0;font-size:13px">No videos yet. Upload videos in Media, or add one here and pick where it goes on the page.</p>';
+      $('#pv-add').hidden = videos.length >= 6;
+    };
+    const showVideo = (i) => {
+      try {
+        const el = iframe.contentDocument.querySelectorAll('[data-pwm-video]')[i];
+        if (el) el.scrollIntoView({ block: 'center' });
+      } catch { /* the preview is still loading */ }
+    };
+    const saveVideos = async (msg) => {
+      try {
+        const r = await api('page-videos', { method: 'PUT', body: { path, videos } });
+        videos = r.videos; $('#pv-save').hidden = true;
+        toast(msg); iframe.contentWindow.location.reload();
+      } catch (err) {
+        // Show what is really saved, then report the problem.
+        videos = (await api('page-videos?page=' + encodeURIComponent(path)).catch(() => ({ videos }))).videos; $('#pv-save').hidden = true;
+        throw err;
+      } finally { drawVideos(); }
+    };
+    iframe.addEventListener('load', () => {
+      readSections(); drawVideos();
+      if (scrollToVideo >= 0) { const i = scrollToVideo; scrollToVideo = -1; setTimeout(() => showVideo(i), 300); }
+    });
+    drawVideos();
+    $('#pv').addEventListener('input', (ev) => {
+      const box = ev.target.closest('.pv'); if (!box) return;
+      const v = videos[+box.dataset.i], f = ev.target;
+      if (f.name === 'after') v.after = +f.value; else if (f.name in v) v[f.name] = f.value;
+      $('#pv-save').hidden = false;
+    });
+    $('#pv').addEventListener('click', async (ev) => {
+      const show = ev.target.closest('[data-show]'), rm = ev.target.closest('[data-remove]');
+      if (show) showVideo(+show.dataset.show);
+      if (rm && (await confirmBox('Remove this video from the page?', 'The video stays in Media, so you can add it again later.', { ok: 'Remove' }))) {
+        videos.splice(+rm.dataset.remove, 1);
+        busy(rm, () => saveVideos('Video removed from the page.'));
+      }
+    });
+    $('#pv-save').onclick = (ev) => busy(ev.target, async () => { scrollToVideo = 0; await saveVideos('Videos saved.'); });
+    $('#pv-add').onclick = async (ev) => {
+      const m = await mediaPicker('video');
+      if (!m) return;
+      videos.push({ src: m.url, heading: '', caption: '', after: 0 });
+      scrollToVideo = videos.length - 1;
+      busy(ev.target, () => saveVideos('Video added. Choose where it goes with “Place it after”.'));
+    };
 
     async function loadChanges() {
       const { overrides } = await api('overrides?page=' + encodeURIComponent(path));

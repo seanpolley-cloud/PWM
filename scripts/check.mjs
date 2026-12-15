@@ -3,6 +3,7 @@ import { renderSite } from '../src/cms/render.mjs';
 import { PAGES } from '../src/pages/index.mjs';
 import { fallbackState } from '../src/cms/db.mjs';
 import { annotate, applyOverrides, sanitize } from '../src/cms/html.mjs';
+import { insertPageVideos } from '../src/cms/video.mjs';
 
 // Pages render here against a failing database stub, so the fallback path logs an error for each one; keep the output to the results.
 const realError = console.error;
@@ -58,6 +59,17 @@ if (sanitize('<p onclick="x()">Hi <script>alert(1)</script><a href="javascript:a
     ['<video src="/media/a.mp4" poster="https://evil.example/p.jpg"></video>', '<video src="/media/a.mp4" controls preload="metadata" playsinline></video>'],
   ];
   for (const [input, want] of cases) { const got = sanitize(input, 'rich'); if (got !== want) errors.push('sanitize video: ' + got); }
+}
+{
+  // Videos placed on a page: each in its own section after the chosen one, text escaped, other sources ignored.
+  const page = '<body><main id="top"><section class="a">A</section>\n<section class="b">B</section></main></body>';
+  const v = (o) => ({ src: '/media/k1-talk.mp4', poster: '/media/k1-talk.mp4.poster.jpg', w: 1920, h: 1080, heading: '', caption: '', after: 0, ...o });
+  const one = insertPageVideos(page, [v({ heading: 'Hi <b>"x"</b>' })]);
+  if (!/<section class="a">A<\/section>\n<section class="sec page-video"[\s\S]*<h2>Hi &lt;b&gt;&quot;x&quot;&lt;\/b&gt;<\/h2>[\s\S]*<video src="\/media\/k1-talk.mp4" poster="\/media\/k1-talk.mp4.poster.jpg" width="1920" height="1080" controls[\s\S]*<\/section>\n<section class="b">/.test(one)) errors.push('page video placement: ' + one);
+  const last = insertPageVideos(page, [v({ after: 9 })]);
+  if (!/<section class="b">B<\/section>\n<section class="sec page-video"[\s\S]*<\/section><\/main>/.test(last)) errors.push('page video after last section: ' + last);
+  if (insertPageVideos(page, [v({ src: 'https://evil.example/x.mp4' })]).includes('evil')) errors.push('page video allowed an outside source');
+  if (insertPageVideos(page, []) !== page) errors.push('page video changed a page with no videos');
 }
 
 console.log(`${Object.keys(PAGES).length} pages, ${fallbackState({}).posts.length} articles rendered; ${originals.length} editable texts on the homepage (${globals.length} in header/footer)`);

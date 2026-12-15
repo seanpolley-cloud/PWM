@@ -126,3 +126,60 @@ export async function serveVideo(request, env, ctx, id, meta, baseHeaders) {
   if (!buf) return new Response('Not found', { status: 404 });
   return new Response(new Uint8Array(buf, offset, len), { status: 206, headers });
 }
+
+/* ---------- videos placed on the fixed pages (Pages → page editor → Videos on this page) ---------- */
+export const MAX_PAGE_VIDEOS = 6;
+const attr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* Checks what the admin panel sends. Throws a message for the person when something is wrong. */
+export async function cleanPageVideos(env, list) {
+  if (!Array.isArray(list)) throw new Error('Bad request');
+  if (list.length > MAX_PAGE_VIDEOS) throw new Error(`A page can have ${MAX_PAGE_VIDEOS} videos at most.`);
+  const out = [];
+  for (const v of list) {
+    const m = /^\/media\/([^/?#]+)$/.exec(String(v && v.src || ''));
+    if (!m || !ID.test(m[1])) throw new Error('Pick a video from Media.');
+    const { metadata } = await env.MEDIA.getWithMetadata('m/' + m[1]);
+    if (!metadata || !metadata.chunks) throw new Error('That video is no longer in Media. Pick another one.');
+    const heading = String(v.heading ?? '').trim(), caption = String(v.caption ?? '').trim();
+    if (heading.length > 120) throw new Error('The heading is too long (120 characters at most).');
+    if (caption.length > 300) throw new Error('The caption is too long (300 characters at most).');
+    const after = Math.max(0, Math.min(60, parseInt(v.after, 10) || 0));
+    out.push({ src: '/media/' + m[1], poster: metadata.poster ? `/media/${m[1]}.poster.jpg` : '', w: metadata.w || 0, h: metadata.h || 0, heading, caption, after });
+  }
+  return out;
+}
+
+/* Puts each video in its own section after the chosen top-level section of <main>. */
+export function insertPageVideos(html, list) {
+  if (!Array.isArray(list) || !list.length) return html;
+  const start = html.indexOf('<main'), end = html.indexOf('</main>');
+  if (start < 0 || end < 0) return html;
+  const closes = []; // where each top-level section ends
+  let depth = 0;
+  const re = /<(\/?)section\b[^>]*>/g;
+  re.lastIndex = start;
+  for (let m; (m = re.exec(html)) && m.index < end;) {
+    if (m[1]) { depth--; if (depth === 0) closes.push(m.index + m[0].length); } else depth++;
+  }
+  const at = new Map();
+  for (const v of list) {
+    const pos = closes.length ? closes[Math.min(v.after, closes.length - 1)] : end;
+    at.set(pos, (at.get(pos) || '') + '\n' + videoSection(v));
+  }
+  let out = html;
+  for (const pos of [...at.keys()].sort((a, b) => b - a)) out = out.slice(0, pos) + at.get(pos) + out.slice(pos);
+  return out;
+}
+
+function videoSection(v) {
+  if (!/^\/media\/[a-z0-9-]+\.(mp4|mov|webm)$/.test(v.src)) return '';
+  const poster = /^\/media\/[a-z0-9-]+\.(mp4|mov|webm)\.poster\.jpg$/.test(v.poster || '') ? ` poster="${attr(v.poster)}"` : '';
+  const size = v.w && v.h ? ` width="${+v.w}" height="${+v.h}"` : '';
+  return `<section class="sec page-video" data-pwm-video>
+  <div class="wrap">
+    ${v.heading ? `<h2>${attr(v.heading)}</h2>` : ''}
+    <figure><video src="${attr(v.src)}"${poster}${size} controls preload="metadata" playsinline></video>${v.caption ? `<figcaption>${attr(v.caption)}</figcaption>` : ''}</figure>
+  </div>
+</section>`;
+}

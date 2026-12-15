@@ -9,7 +9,7 @@ import { PAGES } from '../pages/index.mjs';
 import { TOPICS, CONTENT } from '../blog.mjs';
 import { renderSite } from './render.mjs';
 import { alertEmail } from './forms.mjs';
-import { videoApi, deleteVideoParts, MAX_VIDEO } from './video.mjs';
+import { videoApi, deleteVideoParts, MAX_VIDEO, cleanPageVideos } from './video.mjs';
 import { getSettings, setSetting, log, toPost, LIST_COLS } from './db.mjs';
 import { sanitize, safeUrl, textOf } from './html.mjs';
 import { hasSession, login, logoutCookie, changePassword, signOutEverywhere, forgotPassword, resetPassword, recoveryEmail, USERNAME } from './auth.mjs';
@@ -183,6 +183,21 @@ async function api(req, env, settings, parts, url) {
     else await db.prepare("INSERT INTO page_meta (slug, title, description, updated_at) VALUES (?1, ?2, ?3, datetime('now')) ON CONFLICT(slug) DO UPDATE SET title = excluded.title, description = excluded.description, updated_at = excluded.updated_at").bind(b.path, title || null, description || null).run();
     await log(env, 'page', `Updated search text for ${b.path}`);
     return json({ ok: true });
+  }
+  if (area === 'page-videos') {
+    const all = settings.page_videos && typeof settings.page_videos === 'object' ? settings.page_videos : {};
+    if (M === 'GET') return json({ videos: all[url.searchParams.get('page')] || [] });
+    if (M === 'PUT') {
+      const b = await body(req);
+      if (!pageKeys().includes(b.path)) fail('Unknown page.');
+      let videos;
+      try { videos = await cleanPageVideos(env, b.videos); } catch (e) { fail(e.message); }
+      const next = { ...all };
+      if (videos.length) next[b.path] = videos; else delete next[b.path];
+      await setSetting(env, 'page_videos', next);
+      await log(env, 'page', `Updated the videos on ${b.path} (${videos.length})`);
+      return json({ ok: true, videos });
+    }
   }
   if (area === 'overrides') {
     if (M === 'GET') {

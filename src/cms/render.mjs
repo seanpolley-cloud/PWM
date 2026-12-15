@@ -5,6 +5,7 @@ import { PAGES } from '../pages/index.mjs';
 import { one as postPage } from '../pages/blog-posts.mjs';
 import { render } from '../layout.mjs';
 import { applyOverrides, annotate, escHtml } from './html.mjs';
+import { insertPageVideos } from './video.mjs';
 import { loadState, fallbackState, log, toPost, LIST_COLS } from './db.mjs';
 
 const HTML_HEADERS = {
@@ -72,6 +73,8 @@ export async function renderSite(request, env, ctx, opts = {}) {
   if (opts.preview) html = html.replace(/<!--realific-->[\s\S]*?<!--\/realific-->\n?/, '');
   if (opts.edit) html = withEditor(html, r.pageKey, opts.version || '1');
   else if (opts.preview) html = html.replace('</body>', '<div class="pwm-preview-tag">Preview</div><style>.pwm-preview-tag{position:fixed;left:12px;bottom:12px;z-index:99;background:#b39a63;color:#171717;font:600 11px/1 sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:8px 12px}</style></body>');
+  // Videos added in the page editor go in after the text is marked, so their heading and caption are edited in the side panel.
+  if (r.kind === 'page' && state.settings.page_videos) html = insertPageVideos(html, state.settings.page_videos[r.pageKey]);
 
   const headers = { ...HTML_HEADERS };
   if (opts.preview) { headers['cache-control'] = 'no-store'; headers['x-robots-tag'] = 'noindex, nofollow'; }
