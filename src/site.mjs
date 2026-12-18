@@ -60,7 +60,7 @@ export const NAV = [
     ['Private Banking', '/private-banking', 'Cash, lending and liquidity'],
     ['Polley Family Office', '/polley-family-office', 'A separate firm, through Private Client'],
     ['Financial Plans', '/financial-plans', 'A plan you can act on'],
-    ['Workplace Accounts', '/workplace-accounts', 'Retirement plans for employers'],
+    ['Workplace Accounts', '/workplace-accounts', 'Your 401(k), managed for you'],
     ['Faith-Based Investing', '/faith-based-investing', 'Portfolios aligned with belief'],
     ['Crypto Portfolios', '/crypto-portfolios', 'Digital assets, professionally managed'],
     ['Robo Portfolios', '/robo-portfolios', 'Automated investing with an advisor'],

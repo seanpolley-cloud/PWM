@@ -70,7 +70,7 @@ export default () => ({
       body: index([
         ['Polley Family Office', '/polley-family-office'],
         ['Private Client', '/private-client'],
-        ['Workplace Accounts', '/workplace-accounts'],
+        ['Portfolio Management', '/portfolio-management'],
         ['Private Banking', '/private-banking'],
         ['Physicians', '/physicians'],
         ['Attorneys', '/attorneys'],
